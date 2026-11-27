@@ -5,8 +5,9 @@ project:
   description: >-
     Lagarias and Odlyzko (1985) attack a subset-sum instance (a, M), M = Σ eᵢaᵢ with e ∈ {0,1}ⁿ,
     by finding a shortest vector of a lattice L(a, M) that contains the planted vector (e, 0).
-    They proved the planted vector is the shortest one for almost all instances of density below
-    1/c₀ ≈ 0.6463 and conjectured (§5(2)) that this is sharp. This project proves the "almost no"
+    Their Theorem 3.3 proves the planted vector is the shortest one for almost all instances of
+    density below 1/1.54725, just under 1/c₀ ≈ 0.6463107, and they conjectured (§5(2)) that 1/c₀ is
+    the critical density. This project proves the "almost no"
     half: for every density d > 1/c₀ there is δ > 0 such that, for almost all weights
     a ∈ [1, ⌊2^{n/d}⌋]ⁿ, no 0/1 vector e of weight at least (1/2 − δ)n makes (e, 0) a shortest
     nonzero vector of L(a, Σ eᵢaᵢ). The proof is a second-moment count of short integer relations
@@ -30,8 +31,8 @@ sources:
     author_endorsement: "not-contacted"
     note: >-
       States the conjecture whose "almost no" half is proved here, defines the lattice L(a, M)
-      (2.4) and the constant c₀ (5.1). The "almost all" half below 1/c₀ is their Theorem 3.3 and
-      is not formalized here.
+      (2.4) and the constant c₀ (5.1). Their Theorem 3.3 proves the "almost all" direction for
+      densities below 1/1.54725; it is not formalized here.
   - title: "Second-moment proof of the Lagarias–Odlyzko sharpness conjecture (almost no half)"
     authors:
       - "Attia Ahmed"
