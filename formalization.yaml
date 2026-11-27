@@ -90,6 +90,10 @@ status:
 automation:
   methods:
     - method: "agent"
+      models:
+        - "Claude Opus 5.5 (Anthropic)"
+      framework: "Claude Code"
+      role: "Wrote essentially all the Lean, under the author's direction and review."
 
 fidelity:
   divergences: >-
