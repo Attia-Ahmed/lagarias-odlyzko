@@ -36,7 +36,7 @@ sources:
     authors:
       - "Attia Ahmed"
     type: "original-proof"
-    relationship: "formalizes"
+    relationship: "other"
     author_endorsement: "n/a"
     note: >-
       No earlier proof of this half was found. Checked: Lagarias–Odlyzko 1985; Frieze, SIAM J.
