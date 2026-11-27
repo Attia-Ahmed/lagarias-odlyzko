@@ -34,6 +34,51 @@ No `sorry`, no `axiom`, no `native_decide`.
 
 @[expose] public section
 
+/-! ## The Challenge definitions (stated first, as in the Challenge) -/
+
+namespace LagariasOdlyzko
+
+/-- The basis of the Lagarias–Odlyzko lattice [LO85, (2.4)]: `b_i = (u_i, -a_i)` for `i ≤ n`
+(`u_i` the `i`-th unit vector) and `b_{n+1} = (0, M)`, as vectors in `ℤⁿ × ℤ`. -/
+def basis {n : ℕ} (a : Fin n → ℤ) (M : ℤ) : Fin n ⊕ Unit → (Fin n → ℤ) × ℤ
+  | .inl i => (Pi.single i 1, -a i)
+  | .inr _ => (0, M)
+
+/-- The Lagarias–Odlyzko lattice `L(a, M) ⊆ ℤⁿ × ℤ` spanned by `basis a M` [LO85, (2.4)]. -/
+def lattice {n : ℕ} (a : Fin n → ℤ) (M : ℤ) : Submodule ℤ ((Fin n → ℤ) × ℤ) :=
+  Submodule.span ℤ (Set.range (basis a M))
+
+/-- The subset-sum target `M(a, e) = ∑ eᵢ aᵢ` of the planted solution `e` [LO85, (3.2)]. -/
+def target {n : ℕ} (a e : Fin n → ℤ) : ℤ := ∑ i, e i * a i
+
+/-- The squared Euclidean norm on `ℤⁿ × ℤ`. -/
+def sqNorm {n : ℕ} (v : (Fin n → ℤ) × ℤ) : ℤ := ∑ i, v.1 i ^ 2 + v.2 ^ 2
+
+/-- The planted vector `(e, 0) ∈ L(a, M(a, e))` [LO85, (3.4)] is *a* shortest nonzero vector of
+the lattice: no nonzero lattice vector is strictly shorter. Ties are allowed, so this is the
+weakest reading of "`e` is the nonzero vector of shortest Euclidean norm in `L`" [LO85, Thm 3.3],
+and "almost no `a` satisfy it" is the strongest reading of the "almost no" half of [LO85, §5(2)].
+In particular it is implied by "`±(e, 0)` are the only shortest nonzero vectors". -/
+def PlantedIsShortest {n : ℕ} (a e : Fin n → ℤ) : Prop :=
+  ∀ w ∈ lattice a (target a e), w ≠ 0 → sqNorm ((e, 0) : (Fin n → ℤ) × ℤ) ≤ sqNorm w
+
+/-- The Jacobi theta function `θ(s) = ∑_{k ∈ ℤ} e^{-s k²}` (for `s > 0`). -/
+noncomputable def theta (s : ℝ) : ℝ := ∑' k : ℤ, Real.exp (-s * (k : ℝ) ^ 2)
+
+/-- The constant `c₀ = inf_{s > 0} (log₂ θ(s) + s · (1/2) / ln 2) = 1.5472433…`.
+By the saddle-point (Chernoff) bound and its converse, this infimum is
+`lim_{n → ∞} (1/n) log₂ #{x ∈ ℤⁿ : ‖x‖² ≤ n/2}`, which is how [LO85, (5.1)] defines `c₀`
+(this equality is proved in Lean as `PaperResults.lemma0` in the repository linked below); LO's
+Thm 3.2 evaluates the same expression at `s = x₀ = 0.997994` to get `c₀ ≤ 1.54725`.
+The conjectured critical density is `β₀ = 1/c₀ = 0.6463107…`. -/
+noncomputable def c₀ : ℝ :=
+  ⨅ s : Set.Ioi (0 : ℝ), (Real.logb 2 (theta s) + s * (1 / 2) / Real.log 2)
+
+/-- The sample space of LO's weights `a ∈ [1, B]ⁿ` [LO85, (3.3)]. -/
+noncomputable def sampleBox (n B : ℕ) : Finset (Fin n → ℤ) := Fintype.piFinset fun _ => Finset.Icc (1 : ℤ) B
+
+end LagariasOdlyzko
+
 
 open Finset
 
@@ -5443,48 +5488,9 @@ end LagariasOdlyzko
 
 end PaperResults
 
-/-! ## The Challenge declarations, proved -/
+/-! ## The Challenge theorem, proved -/
 
 namespace LagariasOdlyzko
-
-/-- The basis of the Lagarias–Odlyzko lattice [LO85, (2.4)]: `b_i = (u_i, -a_i)` for `i ≤ n`
-(`u_i` the `i`-th unit vector) and `b_{n+1} = (0, M)`, as vectors in `ℤⁿ × ℤ`. -/
-def basis {n : ℕ} (a : Fin n → ℤ) (M : ℤ) : Fin n ⊕ Unit → (Fin n → ℤ) × ℤ
-  | .inl i => (Pi.single i 1, -a i)
-  | .inr _ => (0, M)
-
-/-- The Lagarias–Odlyzko lattice `L(a, M) ⊆ ℤⁿ × ℤ` spanned by `basis a M` [LO85, (2.4)]. -/
-def lattice {n : ℕ} (a : Fin n → ℤ) (M : ℤ) : Submodule ℤ ((Fin n → ℤ) × ℤ) :=
-  Submodule.span ℤ (Set.range (basis a M))
-
-/-- The subset-sum target `M(a, e) = ∑ eᵢ aᵢ` of the planted solution `e` [LO85, (3.2)]. -/
-def target {n : ℕ} (a e : Fin n → ℤ) : ℤ := ∑ i, e i * a i
-
-/-- The squared Euclidean norm on `ℤⁿ × ℤ`. -/
-def sqNorm {n : ℕ} (v : (Fin n → ℤ) × ℤ) : ℤ := ∑ i, v.1 i ^ 2 + v.2 ^ 2
-
-/-- The planted vector `(e, 0) ∈ L(a, M(a, e))` [LO85, (3.4)] is *a* shortest nonzero vector of
-the lattice: no nonzero lattice vector is strictly shorter. Ties are allowed, so this is the
-weakest reading of "`e` is the nonzero vector of shortest Euclidean norm in `L`" [LO85, Thm 3.3],
-and "almost no `a` satisfy it" is the strongest reading of the "almost no" half of [LO85, §5(2)].
-In particular it is implied by "`±(e, 0)` are the only shortest nonzero vectors". -/
-def PlantedIsShortest {n : ℕ} (a e : Fin n → ℤ) : Prop :=
-  ∀ w ∈ lattice a (target a e), w ≠ 0 → sqNorm ((e, 0) : (Fin n → ℤ) × ℤ) ≤ sqNorm w
-
-/-- The Jacobi theta function `θ(s) = ∑_{k ∈ ℤ} e^{-s k²}` (for `s > 0`). -/
-noncomputable def theta (s : ℝ) : ℝ := ∑' k : ℤ, Real.exp (-s * (k : ℝ) ^ 2)
-
-/-- The constant `c₀ = inf_{s > 0} (log₂ θ(s) + s · (1/2) / ln 2) = 1.5472433…`.
-By the saddle-point (Chernoff) bound and its converse, this infimum is
-`lim_{n → ∞} (1/n) log₂ #{x ∈ ℤⁿ : ‖x‖² ≤ n/2}`, which is how [LO85, (5.1)] defines `c₀`
-(this equality is proved in Lean as `PaperResults.lemma0` in the repository linked below); LO's
-Thm 3.2 evaluates the same expression at `s = x₀ = 0.997994` to get `c₀ ≤ 1.54725`.
-The conjectured critical density is `β₀ = 1/c₀ = 0.6463107…`. -/
-noncomputable def c₀ : ℝ :=
-  ⨅ s : Set.Ioi (0 : ℝ), (Real.logb 2 (theta s) + s * (1 / 2) / Real.log 2)
-
-/-- The sample space of LO's weights `a ∈ [1, B]ⁿ` [LO85, (3.3)]. -/
-noncomputable def sampleBox (n B : ℕ) : Finset (Fin n → ℤ) := Fintype.piFinset fun _ => Finset.Icc (1 : ℤ) B
 
 open Classical in
 /--
