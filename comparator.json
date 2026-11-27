@@ -1,0 +1,12 @@
+{
+  "challenge_module": "LagariasOdlyzko.Challenge",
+  "solution_module": "LagariasOdlyzko.Solution",
+  "theorem_names": [
+    "LagariasOdlyzko.almost_no_above_critical_density"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

@@ -1,0 +1,117 @@
+version: "v0.4"
+
+project:
+  name: "Lagarias–Odlyzko: the low-density subset-sum attack fails above density 1/c₀"
+  description: >-
+    Lagarias and Odlyzko (1985) attack a subset-sum instance (a, M), M = Σ eᵢaᵢ with e ∈ {0,1}ⁿ,
+    by finding a shortest vector of a lattice L(a, M) that contains the planted vector (e, 0).
+    They proved the planted vector is the shortest one for almost all instances of density below
+    1/c₀ ≈ 0.6463 and conjectured (§5(2)) that this is sharp. This project proves the "almost no"
+    half: for every density d > 1/c₀ there is δ > 0 such that, for almost all weights
+    a ∈ [1, ⌊2^{n/d}⌋]ⁿ, no 0/1 vector e of weight at least (1/2 − δ)n makes (e, 0) a shortest
+    nonzero vector of L(a, Σ eᵢaᵢ). The proof is a second-moment count of short integer relations
+    Σ yᵢaᵢ = 0, using a discrete local limit theorem proved from the torus integral and the
+    Dirichlet kernel, and the identification of c₀ with the theta-function saddle point.
+  authors:
+    - "Attia Ahmed"
+  responsible_maintainers:
+    - "Attia Ahmed"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Solving low-density subset sum problems"
+    authors:
+      - "J. C. Lagarias"
+      - "A. M. Odlyzko"
+    id: "doi:10.1145/2455.2461"
+    type: "article"
+    location: "J. ACM 32(1) (1985) 229-246; §5(2), pp. 242-243 (conjecture); (5.1) (definition of c₀); Theorem 3.3"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      States the conjecture whose "almost no" half is proved here, defines the lattice L(a, M)
+      (2.4) and the constant c₀ (5.1). The "almost all" half below 1/c₀ is their Theorem 3.3 and
+      is not formalized here.
+  - title: "Second-moment proof of the Lagarias–Odlyzko sharpness conjecture (almost no half)"
+    authors:
+      - "Attia Ahmed"
+    type: "original-proof"
+    relationship: "formalizes"
+    author_endorsement: "n/a"
+    note: >-
+      No earlier proof of this half was found. Checked: Lagarias–Odlyzko 1985; Frieze, SIAM J.
+      Comput. 15 (1986) (success side); Coster–Joux–LaMacchia–Odlyzko–Schnorr–Stern, Comput.
+      Complexity 2 (1992), §5, whose Prop. 5.1 limits the covering method and does not show that
+      the planted vector stops being shortest; Izu–Kogure–Koshiba–Shimoyama, Des. Codes Cryptogr.
+      (2007) (success side, fixed dimension); citation screening of works citing LO 1985.
+
+related_formalizations:
+  - title: "Formal Conjectures: FormalConjectures/Paper/LagariasOdlyzko.lean"
+    authors:
+      - "The Formal Conjectures Authors"
+    id: "https://github.com/google-deepmind/formal-conjectures/pull/8448"
+    relationship: "builds-on"
+    note: >-
+      The Challenge copies the definitions and the statement of almost_no_above_critical_density
+      verbatim from that file (only the FormalConjecturesUtil import and attributes are left out).
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "cs.CR"
+  msc2020:
+    - "11H06"
+    - "11Y16"
+    - "68Q25"
+    - "94A60"
+
+status:
+  scope: >-
+    The "almost no" half of Lagarias–Odlyzko §5(2), uniform in e of weight at least (1/2 − δ)n,
+    with ties counted as shortest (the strongest reading of "almost no"). c₀ is defined as
+    inf_{s>0} (log₂ θ(s) + s/(2 ln 2)); its equality with LO's limit definition (5.1) is
+    PaperResults.lemma0 in the Solution, also proved.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  main_results:
+    - declaration: "LagariasOdlyzko.almost_no_above_critical_density"
+      file: "LagariasOdlyzko/Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "agent"
+
+fidelity:
+  divergences: >-
+    The statement is uniform over all e of weight at least (1/2 − δ)n rather than averaged over e
+    with Σ eᵢ ~ n/2, which implies the averaged form. LO's printed decimal 0.645 for (c₀)⁻¹ is
+    replaced by the defining expression 1/c₀ = 0.6463107…
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    Statement checked against the journal text of LO 1985 §5(2); Lean kernel check, axiom check,
+    and a check that the Challenge declarations appear verbatim in the Solution.
+
+alignment:
+  namespace: "LagariasOdlyzko"
+  statements:
+    - source: "Lagarias–Odlyzko 1985, §5(2), the 'almost no' half"
+      lean: "LagariasOdlyzko.almost_no_above_critical_density"
+      module: "LagariasOdlyzko.Solution"
+      status: "proved"
+    - source: "Lagarias–Odlyzko 1985, (5.1): c₀ = lim (1/n) log₂ #{x ∈ ℤⁿ : ‖x‖² ≤ n/2}"
+      lean: "PaperResults.lemma0"
+      module: "LagariasOdlyzko.Solution"
+      status: "proved"
