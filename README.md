@@ -13,7 +13,7 @@ Paper 2026/3090, https://eprint.iacr.org/2026/3090.
   `FormalConjectures/Paper/LagariasOdlyzko.lean` in google-deepmind/formal-conjectures.
 - `LagariasOdlyzko/Solution.lean`: the proof. Main steps: `PaperResults.theoremA` (exponentially many
   short relations), `PaperResults.latticeLLT` (discrete local limit theorem), `PaperResults.lemma0`
-  (c₀ equals Lagarias–Odlyzko's limit (5.1)).
+  (c₀ equals Lagarias–Odlyzko's limit (5.2), printed there without the factor 1/n).
 - `comparator.json`: the theorem checked by Comparator.
 
 Lean `v4.35.0-rc4`, Mathlib `f0469b25`. Build with `lake exe cache get && lake build`.

@@ -21,7 +21,7 @@ fails for almost all instances above the critical density `1/c₀ ≈ 0.6463`.
   `(e, 0)`.
 * `latticeLLT`: the discrete local limit theorem used for the second-moment count.
 * `lemma0`: `lim (1/n) log₂ #{x ∈ ℤⁿ : ‖x‖² ≤ ωn} = c(ω)`, so `loC0` is the constant `c₀` of
-  Lagarias–Odlyzko (5.1).
+  Lagarias–Odlyzko (5.2) (printed there without the factor `1/n`).
 * `LagariasOdlyzko.lagariasOdlyzko_sharpness_fc`: the statement
   `LagariasOdlyzko.almost_no_above_critical_density` of formal-conjectures, proved from `theoremA`.
 * Supporting results: log-sum and Pinsker inequalities, sinc and Dirichlet-kernel bounds,
@@ -67,7 +67,8 @@ noncomputable def theta (s : ℝ) : ℝ := ∑' k : ℤ, Real.exp (-s * (k : ℝ
 
 /-- The constant `c₀ = inf_{s > 0} (log₂ θ(s) + s · (1/2) / ln 2) = 1.5472433…`.
 By the saddle-point (Chernoff) bound and its converse, this infimum is
-`lim_{n → ∞} (1/n) log₂ #{x ∈ ℤⁿ : ‖x‖² ≤ n/2}`, which is how [LO85, (5.1)] defines `c₀`
+`lim_{n → ∞} (1/n) log₂ #{x ∈ ℤⁿ : ‖x‖² ≤ n/2}`, which is how [LO85, (5.2)] defines `c₀`
+(printed there without the factor `1/n`)
 (this equality is proved in Lean as `PaperResults.lemma0` in the repository linked below); LO's
 Thm 3.2 evaluates the same expression at `s = x₀ = 0.997994` to get `c₀ ≤ 1.54725`.
 The conjectured critical density is `β₀ = 1/c₀ = 0.6463107…`. -/
@@ -5258,7 +5259,7 @@ theorem theoremA (d ε : ℝ) (hd : 1 / loC0 < d) (hε : 0 < ε) :
   exact theoremA_of_LLT latticeLLT d ε hd hε
 
 /-- **Note 19, Lemma 0**: `lim (1/n) log₂ S_n(ωn) = c(ω)` for `ω > 0` (so `loC0` is LO's `c₀`
-of (5.1)). Proved: upper bound L1 (`ballCount_le_theta`); lower bound by a tilted Chebyshev count
+of (5.2)). Proved: upper bound L1 (`ballCount_le_theta`); lower bound by a tilted Chebyshev count
 (`ballCount_ge`, replacing the note's type-class step L5) at a truncated saddle point
 (`exists_saddle`, replacing L2/L6). -/
 theorem lemma0 (ω : ℝ) (hω : 0 < ω) :
@@ -5414,7 +5415,8 @@ noncomputable def theta (s : ℝ) : ℝ := ∑' k : ℤ, Real.exp (-s * (k : ℝ
 
 /-- The constant `c₀ = inf_{s > 0} (log₂ θ(s) + s · (1/2) / ln 2) = 1.5472433…`.
 By the saddle-point (Chernoff) bound and its converse, this infimum is
-`lim_{n → ∞} (1/n) log₂ #{x ∈ ℤⁿ : ‖x‖² ≤ n/2}`, which is how [LO85, (5.1)] defines `c₀`; LO's
+`lim_{n → ∞} (1/n) log₂ #{x ∈ ℤⁿ : ‖x‖² ≤ n/2}`, which is how [LO85, (5.2)] defines `c₀`
+(printed there without the factor `1/n`); LO's
 Thm 3.2 evaluates the same expression at `s = x₀ = 0.997994` to get `c₀ ≤ 1.54725`.
 The conjectured critical density is `β₀ = 1/c₀ = 0.6463107…`. -/
 noncomputable def c₀ : ℝ :=
