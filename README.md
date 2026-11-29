@@ -5,6 +5,10 @@ for every density `d > 1/c₀ ≈ 0.6463` there is `δ > 0` such that, for almos
 `a ∈ [1, ⌊2^{n/d}⌋]ⁿ`, no 0/1 vector `e` with `∑ eᵢ ≥ (1/2 − δ)n` makes `(e, 0)` a shortest nonzero
 vector of the Lagarias–Odlyzko lattice `L(a, ∑ eᵢaᵢ)`.
 
+Paper: A. Ahmed, *The planted vector is almost never shortest above the critical density: the
+"almost no" half of the Lagarias–Odlyzko sharpness conjecture*, Cryptology ePrint Archive,
+Paper 2026/3090, https://eprint.iacr.org/2026/3090.
+
 - `LagariasOdlyzko/Challenge.lean`: the definitions and the statement (with `sorry`), copied from
   `FormalConjectures/Paper/LagariasOdlyzko.lean` in google-deepmind/formal-conjectures.
 - `LagariasOdlyzko/Solution.lean`: the proof. Main steps: `PaperResults.theoremA` (exponentially many
