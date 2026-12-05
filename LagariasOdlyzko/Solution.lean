@@ -186,7 +186,7 @@ theorem neg_sub_sq_le_log_one_sub {s : ℝ} (hs0 : 0 ≤ s) (hs : s ≤ 1 / 3) :
   nlinarith
 
 /-- The characteristic function of `u - 1/2`, `u` uniform on `(0,1]`:
-`χ τ = sin(τ/2)/(τ/2)`, `χ 0 = 1` (note 20, §3). -/
+`χ τ = sin(τ/2)/(τ/2)`, `χ 0 = 1`. -/
 noncomputable def chi (τ : ℝ) : ℝ := sinc (τ / 2)
 
 theorem chi_eq {τ : ℝ} (hτ : τ ≠ 0) : chi τ = sin (τ / 2) / (τ / 2) :=
@@ -195,7 +195,7 @@ theorem chi_eq {τ : ℝ} (hτ : τ ≠ 0) : chi τ = sin (τ / 2) / (τ / 2) :=
 theorem chi_neg (τ : ℝ) : chi (-τ) = chi τ := by
   simp [chi, neg_div, sinc_neg]
 
-/-- Note 20, Lemma S (S3): `|χ τ| ≤ 1`, and `|χ τ| ≤ 2/|τ|` for `τ ≠ 0` (the note's
+/-- `|χ τ| ≤ 1`, and `|χ τ| ≤ 2/|τ|` for `τ ≠ 0` (that is,
 `min(1, 2/|τ|)`; at `τ = 0` Lean's `2/0 = 0`, so the second bound needs `τ ≠ 0`). -/
 theorem abs_chi_le (τ : ℝ) : |chi τ| ≤ 1 ∧ (τ ≠ 0 → |chi τ| ≤ 2 / |τ|) := by
   refine ⟨abs_sinc_le_one _, fun hτ => ?_⟩
@@ -249,7 +249,7 @@ theorem sin_div_le_exp {x : ℝ} (hx : 0 < x) (hxπ : x ≤ π) :
     have : exp (-(π ^ 2 / 6)) = exp (-u) ^ 2 := by rw [hsplit, hu]
     linarith
 
-/-- Note 20, Lemma S (S1): `0 ≤ χ τ ≤ exp (-τ²/24)` for `|τ| ≤ 2π`. -/
+/-- `0 ≤ χ τ ≤ exp (-τ²/24)` for `|τ| ≤ 2π`. -/
 theorem chi_le_exp {τ : ℝ} (hτ : |τ| ≤ 2 * π) : 0 ≤ chi τ ∧ chi τ ≤ exp (-(τ ^ 2 / 24)) := by
   wlog h0 : 0 ≤ τ generalizing τ
   · have := this (τ := -τ) (by rwa [abs_neg]) (by linarith)
@@ -263,7 +263,7 @@ theorem chi_le_exp {τ : ℝ} (hτ : |τ| ≤ 2 * π) : 0 ≤ chi τ ∧ chi τ 
   rw [e] at this
   exact this
 
-/-- Note 20, Lemma S (S2): for `|τ| ≤ 2`, `χ τ > 0` and `|log χ τ + τ²/24| ≤ τ⁴/576`. -/
+/-- For `|τ| ≤ 2`, `χ τ > 0` and `|log χ τ + τ²/24| ≤ τ⁴/576`. -/
 theorem chi_log_bound {τ : ℝ} (hτ : |τ| ≤ 2) :
     0 < chi τ ∧ |log (chi τ) + τ ^ 2 / 24| ≤ τ ^ 4 / 576 := by
   wlog h0 : 0 ≤ τ generalizing τ
@@ -298,13 +298,13 @@ theorem chi_log_bound {τ : ℝ} (hτ : |τ| ≤ 2) :
 
 end LemmaS
 
-/-! ## Note 20 leaves (merge: paste this section after `end LemmaS`) -/
+/-! ## Box integrals and unit classes -/
 
 section BoxLeaves
 
 open Real
 
-/-- Note 20, §3 (definition of χ): `∫_{-1/2}^{1/2} e^{iτv} dv = χ(τ)`, including `τ = 0`. -/
+/-- `∫_{-1/2}^{1/2} e^{iτv} dv = χ(τ)`, including `τ = 0`. -/
 theorem chi_integral (τ : ℝ) :
     ∫ v in (-1/2 : ℝ)..(1/2), Complex.exp (Complex.I * τ * v) = (chi τ : ℂ) := by
   rcases eq_or_ne τ 0 with rfl | hτ
@@ -322,14 +322,14 @@ theorem chi_integral (τ : ℝ) :
   rw [Complex.I_sq]
   ring
 
-/-- Note 20, Lemma G (G1), proof G.1: `γ² = 2π` with `γ = ∫ e^{-x²/2}`. -/
+/-- `γ² = 2π` with `γ = ∫ e^{-x²/2}`. -/
 theorem gauss_sq : (∫ x : ℝ, exp (-x ^ 2 / 2)) ^ 2 = 2 * π := by
   have : (fun x : ℝ => exp (-x ^ 2 / 2)) = fun x => exp (-(1/2) * x ^ 2) := by
     funext x; ring_nf
   rw [this, integral_gaussian, sq_sqrt (by positivity)]
   ring
 
-/-- Note 20, Lemma G (G3), proof G.3: `∫ e^{-iξx} e^{-ε²ξ²/2} dξ = (γ/ε) e^{-x²/(2ε²)}`, `γ = √(2π)`. -/
+/-- `∫ e^{-iξx} e^{-ε²ξ²/2} dξ = (γ/ε) e^{-x²/(2ε²)}`, `γ = √(2π)`. -/
 theorem gauss_fourier {ε : ℝ} (hε : 0 < ε) (x : ℝ) :
     ∫ ξ : ℝ, Complex.exp (-(Complex.I * ξ * x)) * Complex.exp (-(ε ^ 2 / 2) * ξ ^ 2) =
       ((sqrt (2 * π) / ε * exp (-x ^ 2 / (2 * ε ^ 2)) : ℝ) : ℂ) := by
@@ -351,7 +351,7 @@ theorem gauss_fourier {ε : ℝ} (hε : 0 < ε) (x : ℝ) :
       sqrt_sq hε.le]
   rw [e4]; push_cast; ring
 
-/-- Note 20, Lemma G (G5), proof G.5: `∫ |x| e^{-x²/2} dx = 2` (so `E|N₁| = 2/γ`). -/
+/-- `∫ |x| e^{-x²/2} dx = 2` (so `E|N₁| = 2/γ`). -/
 theorem integral_abs_mul_gauss : ∫ x : ℝ, |x| * exp (-x ^ 2 / 2) = 2 := by
   have h := integral_comp_abs (f := fun x : ℝ => x * exp (-x ^ 2 / 2))
   simp only [sq_abs] at h
@@ -365,7 +365,7 @@ theorem integral_abs_mul_gauss : ∫ x : ℝ, |x| * exp (-x ^ 2 / 2) = 2 := by
   have : ∫ r in Set.Ioi (0:ℝ), r * exp (-r ^ 2 / 2) = 1 := by exact_mod_cast h3
   rw [this]; norm_num
 
-/-- Note 20, E.3 (computation of `I₁`, `k = 1`): `∫ |t| e^{-at²} dt = 1/a` for `a > 0`. -/
+/-- Computation of `I₁` (`k = 1`): `∫ |t| e^{-at²} dt = 1/a` for `a > 0`. -/
 theorem integral_abs_mul_exp_neg_mul_sq {a : ℝ} (ha : 0 < a) :
     ∫ x : ℝ, |x| * exp (-a * x ^ 2) = 1 / a := by
   have h := integral_comp_abs (f := fun x : ℝ => x * exp (-a * x ^ 2))
@@ -380,44 +380,44 @@ theorem integral_abs_mul_exp_neg_mul_sq {a : ℝ} (ha : 0 < a) :
   have : ∫ r in Set.Ioi (0:ℝ), r * exp (-a * r ^ 2) = 1 / (2 * a) := by exact_mod_cast h3
   rw [this]; field_simp
 
-/-- Note 20, §3 (Proposition E setting): the unit classes `{-1,0,1}^k ∖ {0}`. -/
+/-- The unit classes `{-1,0,1}^k ∖ {0}`. -/
 def unitClasses (k : ℕ) : Finset (Fin k → ℤ) :=
   (Fintype.piFinset fun _ => Finset.Icc (-1 : ℤ) 1).erase 0
 
-/-- Note 20, E.1: the eight unit classes for `k = 2`. -/
+/-- The eight unit classes for `k = 2`. -/
 theorem unitClasses_two : unitClasses 2 =
     {![1, 0], ![-1, 0], ![0, 1], ![0, -1], ![1, 1], ![-1, -1], ![1, -1], ![-1, 1]} := by
   decide
 
-/-- Note 20, E.1: the two unit classes for `k = 1`. -/
+/-- The two unit classes for `k = 1`. -/
 theorem unitClasses_one : unitClasses 1 = {![1], ![-1]} := by
   decide
 
-/-- Note 20, E.1: membership in `unitClasses` is the hypothesis form used in `boxLLT`. -/
+/-- Membership in `unitClasses` is the hypothesis form used in `boxLLT`. -/
 theorem mem_unitClasses {k : ℕ} {c : Fin k → ℤ} :
     c ∈ unitClasses k ↔ c ≠ 0 ∧ ∀ j, |c j| ≤ 1 := by
   simp [unitClasses, Fintype.mem_piFinset, abs_le]
 
-/-- Note 20, E.1: `Σ_{unit c} ⟨c,ξ⟩² = 6|ξ|²` for `k = 2` (i.e. `Σ ccᵀ = 6I`). -/
+/-- `Σ_{unit c} ⟨c,ξ⟩² = 6|ξ|²` for `k = 2` (i.e. `Σ ccᵀ = 6I`). -/
 theorem unit_sum_sq_two (ξ : Fin 2 → ℝ) :
     ∑ c ∈ unitClasses 2, (∑ j, (c j : ℝ) * ξ j) ^ 2 = 6 * ∑ j, ξ j ^ 2 := by
   rw [unitClasses_two]
   simp [Finset.sum_insert, Fin.sum_univ_two]
   ring
 
-/-- Note 20, E.1: `Σ_{unit c} ⟨c,ξ⟩² = 2ξ²` for `k = 1`. -/
+/-- `Σ_{unit c} ⟨c,ξ⟩² = 2ξ²` for `k = 1`. -/
 theorem unit_sum_sq_one (ξ : Fin 1 → ℝ) :
     ∑ c ∈ unitClasses 1, (∑ j, (c j : ℝ) * ξ j) ^ 2 = 2 * ∑ j, ξ j ^ 2 := by
   rw [unitClasses_one]
   simp [Finset.sum_insert]
   ring
 
-/-- Note 20, E.1: the `k = 2` identity written out over the eight unit classes. -/
+/-- The `k = 2` identity written out over the eight unit classes. -/
 theorem unit_sum_sq_two_explicit (x y : ℝ) :
     x ^ 2 + (-x) ^ 2 + y ^ 2 + (-y) ^ 2 + (x + y) ^ 2 + (-x - y) ^ 2 + (x - y) ^ 2 +
       (-x + y) ^ 2 = 6 * (x ^ 2 + y ^ 2) := by ring
 
-/-- Note 20, E.1: `Q(ξ) = Σ_i ⟨w_i,ξ⟩²/24 ≥ (L/24) Σ_{c∈U} ⟨c,ξ⟩²` when each class `c ∈ U` occurs at least `L` times. -/
+/-- `Q(ξ) = Σ_i ⟨w_i,ξ⟩²/24 ≥ (L/24) Σ_{c∈U} ⟨c,ξ⟩²` when each class `c ∈ U` occurs at least `L` times. -/
 theorem quadForm_ge_classes {m k : ℕ} (w : Fin m → Fin k → ℤ) (U : Finset (Fin k → ℤ))
     (L : ℝ) (hU : ∀ c ∈ U, L ≤ ((univ.filter fun i => w i = c).card : ℝ)) (ξ : Fin k → ℝ) :
     L / 24 * ∑ c ∈ U, (∑ j, (c j : ℝ) * ξ j) ^ 2 ≤ ∑ i, (∑ j, (w i j : ℝ) * ξ j) ^ 2 / 24 := by
@@ -446,7 +446,7 @@ theorem quadForm_ge_classes {m k : ℕ} (w : Fin m → Fin k → ℤ) (U : Finse
         (Finset.sum_congr rfl h3).symm
     _ ≤ ∑ i, f (w i) := h2
 
-/-- Note 20, E.1 (`k = 2`): `Q(ξ) ≥ (L/4)|ξ|²` (so `a = κn/4` with `L = κn`). -/
+/-- Case `k = 2`: `Q(ξ) ≥ (L/4)|ξ|²` (so `a = κn/4` with `L = κn`). -/
 theorem quadForm_ge_two {m : ℕ} (w : Fin m → Fin 2 → ℤ) (L : ℝ)
     (hU : ∀ c : Fin 2 → ℤ, c ≠ 0 → (∀ j, |c j| ≤ 1) →
       L ≤ ((univ.filter fun i => w i = c).card : ℝ)) (ξ : Fin 2 → ℝ) :
@@ -456,7 +456,7 @@ theorem quadForm_ge_two {m : ℕ} (w : Fin m → Fin 2 → ℤ) (L : ℝ)
   rw [unit_sum_sq_two] at this
   linarith
 
-/-- Note 20, E.1 (`k = 1`): `Q(ξ) ≥ (L/12)ξ²` (so `a = κn/12` with `L = κn`). -/
+/-- Case `k = 1`: `Q(ξ) ≥ (L/12)ξ²` (so `a = κn/12` with `L = κn`). -/
 theorem quadForm_ge_one {m : ℕ} (w : Fin m → Fin 1 → ℤ) (L : ℝ)
     (hU : ∀ c : Fin 1 → ℤ, c ≠ 0 → (∀ j, |c j| ≤ 1) →
       L ≤ ((univ.filter fun i => w i = c).card : ℝ)) (ξ : Fin 1 → ℝ) :
@@ -466,19 +466,19 @@ theorem quadForm_ge_one {m : ℕ} (w : Fin m → Fin 1 → ℤ) (L : ℝ)
   rw [unit_sum_sq_one] at this
   linarith
 
-/-- Note 20, E.1 (AM–GM, `k = 2`): `det M ≤ (tr M / 2)²` for a symmetric real 2×2 matrix. -/
+/-- AM–GM (`k = 2`): `det M ≤ (tr M / 2)²` for a symmetric real 2×2 matrix. -/
 theorem det_le_trace_sq_fin_two (M : Matrix (Fin 2) (Fin 2) ℝ) (hM : M 0 1 = M 1 0) :
     M.det ≤ (M.trace / 2) ^ 2 := by
   rw [Matrix.det_fin_two, Matrix.trace_fin_two, hM]
   nlinarith [sq_nonneg (M 0 0 - M 1 1), sq_nonneg (M 1 0)]
 
-/-- Helper for note 20, E.1: `|z| ≤ K ⟹ z² ≤ K²`. -/
+/-- Helper: `|z| ≤ K ⟹ z² ≤ K²`. -/
 theorem sq_le_of_abs_le_nat {z : ℤ} {K : ℕ} (h : |z| ≤ K) : (z : ℝ) ^ 2 ≤ (K : ℝ) ^ 2 := by
   have : |(z : ℝ)| ≤ K := by exact_mod_cast h
   rw [← sq_abs]
   exact pow_le_pow_left₀ (abs_nonneg _) this 2
 
-/-- Note 20, E.3: if `Φ > 0`, `|log Φ + Q| ≤ δ ≤ 1` then `|Φ - e^{-Q}| ≤ 2δ e^{-Q}`. -/
+/-- If `Φ > 0`, `|log Φ + Q| ≤ δ ≤ 1` then `|Φ - e^{-Q}| ≤ 2δ e^{-Q}`. -/
 theorem abs_sub_exp_neg_le_of_log {Φ Q δ : ℝ} (hΦ : 0 < Φ) (h : |log Φ + Q| ≤ δ) (hδ : δ ≤ 1) :
     |Φ - exp (-Q)| ≤ 2 * δ * exp (-Q) := by
   have e : Φ - exp (-Q) = exp (-Q) * (exp (log Φ + Q) - 1) := by
@@ -487,21 +487,21 @@ theorem abs_sub_exp_neg_le_of_log {Φ Q δ : ℝ} (hΦ : 0 < Φ) (h : |log Φ + 
   have := abs_exp_sub_one_le (h.trans hδ)
   nlinarith [exp_pos (-Q)]
 
-/-- Note 20, E.3: `0 ≤ 1 - e^{-x} ≤ x` for `x ≥ 0`. -/
+/-- `0 ≤ 1 - e^{-x} ≤ x` for `x ≥ 0`. -/
 theorem one_sub_exp_neg_bounds {x : ℝ} (hx : 0 ≤ x) : 0 ≤ 1 - exp (-x) ∧ 1 - exp (-x) ≤ x := by
   constructor
   · have : exp (-x) ≤ 1 := exp_le_one_iff.mpr (by linarith)
     linarith
   · linarith [add_one_le_exp (-x)]
 
-/-- Note 20, E.3: `|e^{-iθ} - 1| ≤ |θ|`. -/
+/-- `|e^{-iθ} - 1| ≤ |θ|`. -/
 theorem norm_exp_neg_I_mul_sub_one_le (θ : ℝ) :
     ‖Complex.exp (-(Complex.I * θ)) - 1‖ ≤ |θ| := by
   have := Real.norm_exp_I_mul_ofReal_sub_one_le (x := -θ)
   rw [Real.norm_eq_abs, abs_neg] at this
   simpa using this
 
-/-- Note 20, E.4 (general form): if each class `c ∈ U` occurs at least `L` times and `|⟨c,ξ⟩| ≤ 2π` for `c ∈ U`, then `|Π_i χ⟨w_i,ξ⟩| ≤ exp(-(L/24) Σ_{c∈U}⟨c,ξ⟩²)`. -/
+/-- If each class `c ∈ U` occurs at least `L` times and `|⟨c,ξ⟩| ≤ 2π` for `c ∈ U`, then `|Π_i χ⟨w_i,ξ⟩| ≤ exp(-(L/24) Σ_{c∈U}⟨c,ξ⟩²)`. -/
 theorem abs_prod_chi_le_classes {m k : ℕ} (w : Fin m → Fin k → ℤ) (U : Finset (Fin k → ℤ))
     (L : ℝ) (hU : ∀ c ∈ U, L ≤ ((univ.filter fun i => w i = c).card : ℝ)) (ξ : Fin k → ℝ)
     (hξ : ∀ c ∈ U, |∑ j, (c j : ℝ) * ξ j| ≤ 2 * π) :
@@ -553,7 +553,7 @@ theorem abs_prod_chi_le_classes {m k : ℕ} (w : Fin m → Fin k → ℤ) (U : F
     _ = exp (-(L / 24 * ∑ c ∈ U, (∑ j, (c j : ℝ) * ξ j) ^ 2)) := by
         rw [← exp_sum, Finset.mul_sum, ← Finset.sum_neg_distrib]
 
-/-- Note 20, E.4 (`k = 2`): for `|ξ|_∞ ≤ π`, `|Φ(ξ)| ≤ e^{-(L/4)|ξ|²}`. -/
+/-- Case `k = 2`: for `|ξ|_∞ ≤ π`, `|Φ(ξ)| ≤ e^{-(L/4)|ξ|²}`. -/
 theorem abs_prod_chi_le_two {m : ℕ} (w : Fin m → Fin 2 → ℤ) (L : ℝ)
     (hU : ∀ c : Fin 2 → ℤ, c ≠ 0 → (∀ j, |c j| ≤ 1) →
       L ≤ ((univ.filter fun i => w i = c).card : ℝ)) (ξ : Fin 2 → ℝ) (hξ : ∀ j, |ξ j| ≤ π) :
@@ -572,7 +572,7 @@ theorem abs_prod_chi_le_two {m : ℕ} (w : Fin m → Fin 2 → ℤ) (L : ℝ)
   rw [unit_sum_sq_two] at h
   convert h using 3; ring
 
-/-- Note 20, E.4 (`k = 1`): for `|ξ| ≤ π`, `|Φ(ξ)| ≤ e^{-(L/12)ξ²}`. -/
+/-- Case `k = 1`: for `|ξ| ≤ π`, `|Φ(ξ)| ≤ e^{-(L/12)ξ²}`. -/
 theorem abs_prod_chi_le_one {m : ℕ} (w : Fin m → Fin 1 → ℤ) (L : ℝ)
     (hU : ∀ c : Fin 1 → ℤ, c ≠ 0 → (∀ j, |c j| ≤ 1) →
       L ≤ ((univ.filter fun i => w i = c).card : ℝ)) (ξ : Fin 1 → ℝ) (hξ : ∀ j, |ξ j| ≤ π) :
@@ -589,7 +589,7 @@ theorem abs_prod_chi_le_one {m : ℕ} (w : Fin m → Fin 1 → ℤ) (L : ℝ)
   rw [unit_sum_sq_one] at h
   convert h using 3; ring
 
-/-- Note 20, E.5: `∫_π^∞ (2/t)^m dt = π(2/π)^m/(m-1)` for `m ≥ 2`. -/
+/-- `∫_π^∞ (2/t)^m dt = π(2/π)^m/(m-1)` for `m ≥ 2`. -/
 theorem integral_Ioi_pi_two_div_pow {m : ℕ} (hm : 2 ≤ m) :
     ∫ t in Set.Ioi π, (2 / t) ^ m = π * (2 / π) ^ m / (m - 1) := by
   have hm' : (2 : ℝ) ≤ m := by exact_mod_cast hm
@@ -610,7 +610,7 @@ theorem integral_Ioi_pi_two_div_pow {m : ℕ} (hm : 2 ≤ m) :
   field_simp
   ring
 
-/-- Note 20, R.1: `Leb{x : dist(x, {±1/2}) ≤ t} ≤ 4t` for `t ≥ 0`. -/
+/-- `Leb{x : dist(x, {±1/2}) ≤ t} ≤ 4t` for `t ≥ 0`. -/
 theorem volume_near_half_le {t : ℝ} (ht : 0 ≤ t) :
     MeasureTheory.volume {x : ℝ | ∃ y ∈ ({-1/2, 1/2} : Set ℝ), |x - y| ≤ t} ≤
       ENNReal.ofReal (4 * t) := by
@@ -650,7 +650,7 @@ def cube (n b : ℕ) : Finset (Fin n → ℕ) := Fintype.piFinset fun _ => range
 theorem card_cube (n b : ℕ) : (cube n b).card = (2 ^ b) ^ n := by
   simp [cube, Fintype.card_piFinset]
 
-/-- Note 15, Theorem F(a) (moment bound), specialised to `a_i` i.i.d. uniform on
+/-- Theorem F(a) (moment bound), specialised to `a_i` i.i.d. uniform on
 `{0,…,2^b-1}`: `E[Σ_s F(s)^k] ≤ Σ_{r<k} C(k-1,r) 2^{n(r+1) - br + r(k-1-r)}`, written as a
 counting inequality. -/
 def MomentBound (n b : ℕ) : Prop :=
@@ -687,7 +687,7 @@ theorem exponent_bound {m δ r k : ℕ} (hm : δ < m) (hk : k = 2 * m - 1 - δ) 
   zify at h ⊢
   nlinarith [sq_nonneg ((r : ℤ) - c - δ)]
 
-/-- Note 15, Theorem F(b)+(c) from F(a): if `n ≤ b + δ` and `m > δ` then
+/-- Theorem F(b)+(c) from F(a): if `n ≤ b + δ` and `m > δ` then
 `#{a : M(a) ≥ 2^m} · 2^{(m-1)(m-δ)} ≤ 2^{bn} · 2^n`, i.e.
 `Pr[M(a) ≥ 2^m] ≤ 2^{n - (m-1)(m-δ)}`. (`δ = 0`, `b ≥ n` is F(b).) -/
 theorem tail_of_momentBound {n b δ m : ℕ} (hmom : MomentBound n b) (hb : n ≤ b + δ)
@@ -764,7 +764,7 @@ def FiberTailD (n b δ : ℕ) : Prop :=
   (((cube n b).filter fun a => (2 : ℝ) ^ ((δ : ℝ) + √(2 * n) + 2) ≤ maxFiber a).card : ℝ) ≤
     (2 : ℝ) ^ (-(n : ℝ) - √(2 * n)) * ((2 : ℝ) ^ b) ^ n
 
-/-- Note 15, step 8: F(c) ⟹ F(d) (taking `m = δ + ⌈√(2n)⌉ + 1`). -/
+/-- F(c) ⟹ F(d) (taking `m = δ + ⌈√(2n)⌉ + 1`). -/
 theorem fiberTailD_of_tail {n b δ : ℕ}
     (htail : ∀ m, δ < m → ((cube n b).filter fun a => 2 ^ m ≤ maxFiber a).card *
       2 ^ ((m - 1) * (m - δ)) ≤ (2 ^ b) ^ n * 2 ^ n) :
@@ -822,7 +822,7 @@ end FiberBound
 
 section Lattices
 
-/-! ### LO lattice (note 19 §0, LO 1985 (2.4)) -/
+/-! ### LO lattice (LO 1985 (2.4)) -/
 
 /-- LO basis: `b_i = (e_i, -a_i)`, `b_{n+1} = (0, M)`, vectors in `ℤ^n × ℤ`. -/
 def loBasis {n : ℕ} (a : Fin n → ℤ) (M : ℤ) : Fin n ⊕ Unit → (Fin n → ℤ) × ℤ
@@ -853,7 +853,7 @@ theorem mem_loLattice_iff {n : ℕ} (a : Fin n → ℤ) (M : ℤ) (v : (Fin n �
         mul_comm]
     · simp [loBasis, Prod.snd_sum, Finset.sum_neg_distrib, mul_comm]
 
-/-- Note 19 A3: a relation `⟨y,a⟩ = 0` gives `(y, 0) ∈ L(a, M)` for every `M`. -/
+/-- A relation `⟨y,a⟩ = 0` gives `(y, 0) ∈ L(a, M)` for every `M`. -/
 theorem relation_mem_loLattice {n : ℕ} (a : Fin n → ℤ) (M : ℤ) (y : Fin n → ℤ)
     (hy : ∑ i, y i * a i = 0) : (y, (0 : ℤ)) ∈ loLattice a M :=
   (mem_loLattice_iff a M _).2 ⟨y, 0, by simp [hy]⟩
@@ -869,11 +869,11 @@ theorem target_mem_loLattice {n : ℕ} (a e : Fin n → ℤ) :
 /-- Squared Euclidean norm on `ℤ^n × ℤ`. -/
 def sqNorm {n : ℕ} (v : (Fin n → ℤ) × ℤ) : ℤ := (∑ i, v.1 i ^ 2) + v.2 ^ 2
 
-/-- `Good(a,e)`: every `w ∈ L(a, M(a,e))` with `‖w‖² ≤ ‖e‖²` lies in `ℤ·e` (note 19 §0). -/
+/-- `Good(a,e)`: every `w ∈ L(a, M(a,e))` with `‖w‖² ≤ ‖e‖²` lies in `ℤ·e`. -/
 def LOGood {n : ℕ} (a e : Fin n → ℤ) : Prop :=
   ∀ w ∈ loLattice a (loTarget a e), sqNorm w ≤ sqNorm (e, (0 : ℤ)) → ∃ k : ℤ, w = k • (e, (0 : ℤ))
 
-/-- Note 19 A3: a nonzero relation is not a multiple of `e` when `M(a,e) ≠ 0`. -/
+/-- A nonzero relation is not a multiple of `e` when `M(a,e) ≠ 0`. -/
 theorem relation_not_mem_span_target {n : ℕ} (a e y : Fin n → ℤ) (hy : ∑ i, y i * a i = 0)
     (hy0 : y ≠ 0) (hM : loTarget a e ≠ 0) (k : ℤ) : (y, (0 : ℤ)) ≠ k • (e, (0 : ℤ)) := by
   intro h
@@ -885,7 +885,7 @@ theorem relation_not_mem_span_target {n : ℕ} (a e y : Fin n → ℤ) (hy : ∑
   rw [hy] at this
   exact (mul_eq_zero.mp this.symm).resolve_left hk
 
-/-- Note 19 A3 ⟹ Good fails: one short nonzero relation defeats `Good(a,e)`. -/
+/-- Good fails: one short nonzero relation defeats `Good(a,e)`. -/
 theorem not_LOGood_of_relation {n : ℕ} (a e y : Fin n → ℤ) (hy : ∑ i, y i * a i = 0)
     (hy0 : y ≠ 0) (hM : loTarget a e ≠ 0) (hshort : ∑ i, y i ^ 2 ≤ ∑ i, e i ^ 2) :
     ¬ LOGood a e := by
@@ -907,7 +907,7 @@ theorem loTarget_pos {n : ℕ} (a e : Fin n → ℤ) (ha : ∀ i, 1 ≤ a i) (he
   calc (0 : ℤ) < e j * a j := by rw [hj1]; linarith [ha j]
     _ ≤ ∑ i, e i * a i := single_le_sum hnn (mem_univ j)
 
-/-! ### Symmetric types have zero sum (note 19 A2 / note 08 W1′) -/
+/-! ### Symmetric types have zero sum -/
 
 /-- If `#{i : y_i = k} = #{i : y_i = -k}` for all `k`, then `Σ y_i = 0`. -/
 theorem sum_eq_zero_of_symmetric {n : ℕ} (y : Fin n → ℤ)
@@ -939,13 +939,13 @@ theorem sum_eq_zero_of_symmetric {n : ℕ} (y : Fin n → ℤ)
     rw [← hsym k]; ring
   linarith
 
-/-! ### Ball counts and LO's constant (note 19 §1, Lemma 0) -/
+/-! ### Ball counts and LO's constant -/
 
 /-- `S_n(R) = #{x ∈ ℤ^n : Σ x_i² ≤ R}` for integer radius² `R` (entries satisfy `|x_i| ≤ R`). -/
 def ballCount (n R : ℕ) : ℕ :=
   ((Fintype.piFinset fun _ : Fin n => Icc (-(R : ℤ)) R).filter fun x => ∑ i, x i ^ 2 ≤ (R : ℤ)).card
 
-/-- Note 19 L1, finite form: `S_n(R) ≤ e^{sR} (Σ_{|k|≤R} e^{-sk²})^n` for `s ≥ 0`. -/
+/-- `S_n(R) ≤ e^{sR} (Σ_{|k|≤R} e^{-sk²})^n` for `s ≥ 0`. -/
 theorem ballCount_le (n R : ℕ) {s : ℝ} (hs : 0 ≤ s) :
     (ballCount n R : ℝ) ≤
       Real.exp (s * R) * (∑ k ∈ Icc (-(R : ℤ)) R, Real.exp (-s * (k : ℝ) ^ 2)) ^ n := by
@@ -966,7 +966,7 @@ noncomputable def theta (s : ℝ) : ℝ := ∑' k : ℤ, Real.exp (-s * (k : ℝ
 /-- `f_ω(s) = log₂ θ(s) + sω/ln 2`. -/
 noncomputable def fOmega (ω s : ℝ) : ℝ := Real.logb 2 (theta s) + s * ω / Real.log 2
 
-/-- `c(ω) = inf_{s>0} f_ω(s)` (note 19 §1). -/
+/-- `c(ω) = inf_{s>0} f_ω(s)`. -/
 noncomputable def cOmega (ω : ℝ) : ℝ := ⨅ s : Set.Ioi (0 : ℝ), fOmega ω s
 
 /-- LO's constant `c₀ = c(1/2) = 1.5472433…`; `β₀ = 1/c₀ = 0.6463107…`. -/
@@ -975,7 +975,7 @@ noncomputable def loC0 : ℝ := cOmega (1 / 2)
 /-- CJLOSS constant `c(1/4) = 1.062880…`; `1/c(1/4) = 0.9408…`. -/
 noncomputable def cjC0 : ℝ := cOmega (1 / 4)
 
-/-! ### Lemma 0 (note 19 §3): truncated Gibbs laws, tilted Chebyshev count, saddle point -/
+/-! ### Lemma 0: truncated Gibbs laws, tilted Chebyshev count, saddle point -/
 
 theorem summable_theta {s : ℝ} (hs : 0 < s) :
     Summable fun k : ℤ => Real.exp (-s * (k : ℝ) ^ 2) := by
@@ -1056,7 +1056,7 @@ theorem tendsto_thetaK {s : ℝ} (hs : 0 < s) :
   exact h.comp Finset.tendsto_Icc_neg
 
 
-/-- Weighted second-moment identity on a product box (Chebyshev input for note 19 L5):
+/-- Weighted second-moment identity on a product box (Chebyshev input for the lower bound):
 `Σ_x (Π q(x_i)) (Σ g(x_i))² = n (Σ q g²) (Σ q)^{n-1}` when `Σ q g = 0`. -/
 theorem sum_piFinset_prod_mul_sq {ι : Type*} [DecidableEq ι] (T : Finset ι) (q g : ι → ℝ)
     (hg : ∑ k ∈ T, q k * g k = 0) (n : ℕ) :
@@ -1100,7 +1100,7 @@ theorem sum_piFinset_prod_mul_sq {ι : Type*} [DecidableEq ι] (T : Finset ι) (
           nsmul_eq_mul]
         ring
 
-/-- Note 19 L5 (lower bound), in tilted/Chebyshev form instead of type classes: for `s ≥ 0`,
+/-- Lower bound, in tilted/Chebyshev form instead of type classes: for `s ≥ 0`,
 `η > 0`, `K ≤ R` and `n (Q_K(s) + η) ≤ R`,
 `e^{s n (Q_K(s) - η)} θ_K(s)^n (1 - K⁴/(η² n)) ≤ S_n(R)`. -/
 theorem ballCount_ge (n R K : ℕ) {s η : ℝ} (hs : 0 ≤ s) (hη : 0 < η) (hn : 0 < n)
@@ -1236,7 +1236,7 @@ theorem one_le_ballCount (n R : ℕ) : 1 ≤ ballCount n R := by
   refine ⟨0, ?_⟩
   simp
 
-/-- Note 19 L1 with the full theta function: `S_n(R) ≤ e^{sR} θ(s)^n` for `s > 0`. -/
+/-- `S_n(R) ≤ e^{sR} θ(s)^n` for `s > 0`. -/
 theorem ballCount_le_theta (n R : ℕ) {s : ℝ} (hs : 0 < s) :
     (ballCount n R : ℝ) ≤ Real.exp (s * R) * theta s ^ n := by
   refine (ballCount_le n R hs.le).trans ?_
@@ -1253,7 +1253,7 @@ theorem cOmega_le_fOmega {ω s : ℝ} (hω : 0 < ω) (hs : 0 < s) : cOmega ω �
   rw [cOmega]
   exact ciInf_le ⟨0, by rintro _ ⟨t, rfl⟩; exact fOmega_nonneg hω t.2⟩ (⟨s, hs⟩ : Set.Ioi (0 : ℝ))
 
-/-- Note 19 L3: `c` is concave on `(0, ∞)` (an infimum of functions affine in `ω`). -/
+/-- `c` is concave on `(0, ∞)` (an infimum of functions affine in `ω`). -/
 theorem concaveOn_cOmega : ConcaveOn ℝ (Set.Ioi 0) cOmega := by
   refine ⟨convex_Ioi 0, fun x hx y hy a b ha hb hab => ?_⟩
   simp only [smul_eq_mul]
@@ -1273,11 +1273,11 @@ theorem concaveOn_cOmega : ConcaveOn ℝ (Set.Ioi 0) cOmega := by
   rw [haff]
   exact add_le_add (mul_le_mul_of_nonneg_left h1 ha) (mul_le_mul_of_nonneg_left h2 hb)
 
-/-- Note 19 L3: `c` is continuous on `(0, ∞)`. -/
+/-- `c` is continuous on `(0, ∞)`. -/
 theorem continuousOn_cOmega : ContinuousOn cOmega (Set.Ioi 0) :=
   concaveOn_cOmega.continuousOn isOpen_Ioi
 
-/-- Note 19 L3: `c` is monotone on `(0, ∞)`. -/
+/-- `c` is monotone on `(0, ∞)`. -/
 theorem cOmega_mono {ω₁ ω₂ : ℝ} (h1 : 0 < ω₁) (h12 : ω₁ ≤ ω₂) : cOmega ω₁ ≤ cOmega ω₂ := by
   rw [cOmega]
   have : Nonempty (Set.Ioi (0 : ℝ)) := ⟨⟨1, Set.mem_Ioi.mpr one_pos⟩⟩
@@ -1291,7 +1291,7 @@ theorem log_two_mul_fOmega (ω s : ℝ) :
   have h2 : Real.log 2 ≠ 0 := (Real.log_pos (by norm_num)).ne'
   rw [fOmega, Real.logb]; field_simp
 
-/-- `Q_K(s₀) ≥ ω` at `s₀ = 1/L²` for all `K ≥ L`, `L = 6m+3`, `m² ≥ 2ω` (note 19 L2: the Gibbs
+/-- `Q_K(s₀) ≥ ω` at `s₀ = 1/L²` for all `K ≥ L`, `L = 6m+3`, `m² ≥ 2ω` (the Gibbs
 mean is large for small `s`, here uniformly in the truncation). -/
 theorem qK_ge_of_small {ω : ℝ} (m : ℕ) (hm : 2 * ω ≤ (m : ℝ) ^ 2) (K : ℕ) (hK : 6 * m + 3 ≤ K) :
     ω ≤ qK (1 / ((6 * m + 3 : ℕ) : ℝ) ^ 2) K := by
@@ -1411,7 +1411,7 @@ theorem continuous_qK (K : ℕ) : Continuous fun s => qK s K := by
   unfold qK momK thetaK
   exact Continuous.div (by fun_prop) (by fun_prop) fun s => (thetaK_pos s K).ne'
 
-/-- Note 19 L2/L6 (saddle point, truncated): for `ω > 0` and `ε > 0` there are `s > 0` and `K` with
+/-- Saddle point, truncated: for `ω > 0` and `ε > 0` there are `s > 0` and `K` with
 `Q_K(s) < ω` and `H(G_{s,K}) = log θ_K(s) + s Q_K(s) ≥ ln 2 · c(ω) - ε` (nats). -/
 theorem exists_saddle {ω : ℝ} (hω : 0 < ω) {ε : ℝ} (hε : 0 < ε) :
     ∃ s > 0, ∃ K : ℕ, qK s K < ω ∧
@@ -1481,7 +1481,7 @@ theorem exists_saddle {ω : ℝ} (hω : 0 < ω) {ε : ℝ} (hε : 0 < ε) :
   rw [hsq]
   nlinarith
 
-/-! ### CJLOSS lattice (note 08 §0) -/
+/-! ### CJLOSS lattice -/
 
 /-- CJLOSS basis in `ℤ^n × ℤ`: `b_i = (2 e_i, N a_i)`, `b_0 = (1,…,1, N T)`. -/
 def cjBasis {n : ℕ} (a : Fin n → ℤ) (N T : ℤ) : Fin n ⊕ Unit → (Fin n → ℤ) × ℤ
@@ -1491,7 +1491,7 @@ def cjBasis {n : ℕ} (a : Fin n → ℤ) (N T : ℤ) : Fin n ⊕ Unit → (Fin 
 def cjLattice {n : ℕ} (a : Fin n → ℤ) (N T : ℤ) : Submodule ℤ ((Fin n → ℤ) × ℤ) :=
   Submodule.span ℤ (Set.range (cjBasis a N T))
 
-/-- Note 08 Step 1 / W2: a relation gives `(2y, 0) ∈ L`. -/
+/-- A relation gives `(2y, 0) ∈ L`. -/
 theorem relation_mem_cjLattice {n : ℕ} (a : Fin n → ℤ) (N T : ℤ) (y : Fin n → ℤ)
     (hy : ∑ i, y i * a i = 0) : ((2 : ℤ) • y, (0 : ℤ)) ∈ cjLattice a N T := by
   rw [cjLattice, Submodule.mem_span_range_iff_exists_fun]
@@ -1510,7 +1510,7 @@ theorem relation_mem_cjLattice {n : ℕ} (a : Fin n → ℤ) (N T : ℤ) (y : Fi
 /-- `v* = (2x* - 1, 0)`. -/
 def cjTarget {n : ℕ} (xs : Fin n → ℤ) : (Fin n → ℤ) × ℤ := (fun i => 2 * xs i - 1, 0)
 
-/-- Note 08 Step 1: `(2y, 0) ≠ ±v*` by parity (needs `n ≥ 1`). -/
+/-- `(2y, 0) ≠ ±v*` by parity (needs `n ≥ 1`). -/
 theorem cj_relation_ne_target {n : ℕ} (hn : 0 < n) (xs y : Fin n → ℤ) :
     ((2 : ℤ) • y, (0 : ℤ)) ≠ cjTarget xs ∧ ((2 : ℤ) • y, (0 : ℤ)) ≠ -cjTarget xs := by
   have i : Fin n := ⟨0, hn⟩
@@ -1532,7 +1532,7 @@ structure RefutationSystem where
   Refutation : ∀ {n : ℕ}, (Fin n → ℕ) → ℚ → Type
   size : ∀ {n : ℕ} {a : Fin n → ℕ} {T : ℚ}, Refutation a T → ℕ
 
-/-- Hypothesis (Part–Tzameret, arXiv 1806.09383v2, Thm 20 with Lemma 21, as used in note 12
+/-- Hypothesis (Part–Tzameret, arXiv 1806.09383v2, Thm 20 with Lemma 21
 Theorem R(i)): every refutation `π` of an unattainable `a·x = T` has
 `C·n·|π|³ ≥ 2^n / (M(a)·3^{n/2})`. -/
 def PTBound (P : RefutationSystem) (C : ℝ) : Prop :=
@@ -1550,7 +1550,7 @@ theorem two_rpow_c0PT (n : ℝ) : (2 : ℝ) ^ (c0PT * n) = 2 ^ n / 3 ^ (n / 2) :
   ring_nf
 
 open Classical in
-/-- Note 15, Corollary R1, conditional on the PT bound and on Theorem F(d) at `b = n`, `δ = 0`:
+/-- Corollary, conditional on the PT bound and on Theorem F(d) at `b = n`, `δ = 0`:
 with probability `≥ 1 - 2^{-n-√(2n)}` over `a ∈ {0..2^n-1}^n`, for every unattainable `T`,
 every refutation has size `≥ (2^{c₀n - √(2n) - 2}/(Cn))^{1/3}`. -/
 theorem corollaryR1_of_PT (P : RefutationSystem) (C : ℝ) (hC : 0 < C) (hPT : PTBound P C)
@@ -1591,7 +1591,7 @@ end CorollaryR1
 
 section Pinsker
 
-/-! Note 19, step A9′(iii): log-sum and Pinsker inequalities (nats). -/
+/-! Log-sum and Pinsker inequalities (nats). -/
 
 open Real
 
@@ -1615,7 +1615,7 @@ lemma binary_aux_deriv (x t : ℝ) (ht0 : 0 < t) (ht1 : t < 1) :
   field_simp
   ring
 
-/-- Binary Pinsker inequality in nats (note 19, step A9′(iii)). -/
+/-- Binary Pinsker inequality in nats. -/
 theorem binary_pinsker {x y : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (hy0 : 0 < y) (hy1 : y < 1) :
     2 * (x - y) ^ 2 ≤ x * Real.log (x / y) + (1 - x) * Real.log ((1 - x) / (1 - y)) := by
   set g : ℝ → ℝ := fun t => x * Real.log x - x * Real.log t + (1 - x) * Real.log (1 - x)
@@ -1809,7 +1809,7 @@ end Pinsker
 
 section BoxLLT
 
-/-- `P(Σ_i w_i (u_i - 1/2) ∈ [-1/2,1/2]^k)` for `u` uniform on `[0,1]^m` (note 20 §3). -/
+/-- `P(Σ_i w_i (u_i - 1/2) ∈ [-1/2,1/2]^k)` for `u` uniform on `[0,1]^m`. -/
 noncomputable def boxProb {m k : ℕ} (w : Fin m → Fin k → ℤ) : ℝ :=
   (MeasureTheory.volume {u : Fin m → ℝ | (∀ i, u i ∈ Set.Icc (0 : ℝ) 1) ∧
     ∀ j, |∑ i, (w i j : ℝ) * (u i - 1 / 2)| ≤ 1 / 2}).toReal
@@ -1822,19 +1822,18 @@ noncomputable def covMat {m k : ℕ} (w : Fin m → Fin k → ℤ) : Matrix (Fin
 noncomputable def gaussBox {m k : ℕ} (w : Fin m → Fin k → ℤ) : ℝ :=
   (2 * Real.pi) ^ (-(k : ℝ) / 2) * (covMat w).det ^ (-(1 : ℝ) / 2)
 
-/-! ## Note 20 leaves on `covMat`/`gaussBox` (merge: paste inside section BoxLLT, after the
-definition of `gaussBox`) -/
+/-! ## Covariance matrix and Gaussian mass bounds -/
 
 section BoxLeavesCov
 
 open Real
 
-/-- Note 20, E.1: entries of `Σ = covMat w`, `Σ_{jl} = (1/12) Σ_i w_{ij} w_{il}`. -/
+/-- Entries of `Σ = covMat w`, `Σ_{jl} = (1/12) Σ_i w_{ij} w_{il}`. -/
 theorem covMat_apply {m k : ℕ} (w : Fin m → Fin k → ℤ) (j l : Fin k) :
     covMat w j l = 1 / 12 * ∑ i, (w i j : ℝ) * w i l := by
   simp [covMat, Matrix.sum_apply, Matrix.vecMulVec_apply]
 
-/-- Note 20, E.1 (bound on `G`, `k = 2`): `G ≥ (2π)^{-1} · 12/(K²n)` given `det Σ > 0`. -/
+/-- Bound on `G` (`k = 2`): `G ≥ (2π)^{-1} · 12/(K²n)` given `det Σ > 0`. -/
 theorem gaussBox_ge_two {m n K : ℕ} (w : Fin m → Fin 2 → ℤ) (hm : m ≤ n) (hn : 0 < n)
     (hK : 0 < K) (hw : ∀ i j, |w i j| ≤ K) (hdet : 0 < (covMat w).det) :
     (2 * π)⁻¹ * (12 / ((K : ℝ) ^ 2 * n)) ≤ gaussBox w := by
@@ -1875,7 +1874,7 @@ theorem gaussBox_ge_two {m n K : ℕ} (w : Fin m → Fin 2 → ℤ) (hm : m ≤ 
   rw [show 12 / ((K : ℝ) ^ 2 * n) = ((K : ℝ) ^ 2 * n / 12)⁻¹ by field_simp]
   exact inv_anti₀ hs0 hs
 
-/-- Note 20, E.1 (bound on `G`, `k = 1`): `G ≥ (2π)^{-1/2} (6/(K²n))^{1/2}` given `det Σ > 0`. -/
+/-- Bound on `G` (`k = 1`): `G ≥ (2π)^{-1/2} (6/(K²n))^{1/2}` given `det Σ > 0`. -/
 theorem gaussBox_ge_one {m n K : ℕ} (w : Fin m → Fin 1 → ℤ) (hm : m ≤ n) (hn : 0 < n)
     (hK : 0 < K) (hw : ∀ i j, |w i j| ≤ K) (hdet : 0 < (covMat w).det) :
     (2 * π) ^ (-(1 : ℝ) / 2) * (6 / ((K : ℝ) ^ 2 * n)) ^ ((1 : ℝ) / 2) ≤ gaussBox w := by
@@ -1905,7 +1904,7 @@ theorem covMat_quad_two {m : ℕ} (w : Fin m → Fin 2 → ℤ) (x y : ℝ) :
   simp only [mul_sum, sum_mul, ← sum_add_distrib]
   congr 1; funext i; ring
 
-/-- Note 20, E.1: `det Σ > 0` from the unit-class condition (`k = 2`; only the axis classes
+/-- `det Σ > 0` from the unit-class condition (`k = 2`; only the axis classes
 `(1,0)` and `(0,1)` are used): `det Σ ≥ (L/12)²`. -/
 theorem covMat_det_pos_two {m : ℕ} (w : Fin m → Fin 2 → ℤ) {L : ℝ} (hL : 0 < L)
     (hU : ∀ c : Fin 2 → ℤ, c ≠ 0 → (∀ j, |c j| ≤ 1) →
@@ -1953,7 +1952,7 @@ theorem covMat_det_pos_two {m : ℕ} (w : Fin m → Fin 2 → ℤ) {L : ℝ} (hL
   have : 0 < a * (a * c - b * b) := by linarith
   exact pos_of_mul_pos_right this hapos.le
 
-/-- Note 20, E.1 (`k = 1`): `det Σ > 0` from the unit-class condition. -/
+/-- Case `k = 1`: `det Σ > 0` from the unit-class condition. -/
 theorem covMat_det_pos_one {m : ℕ} (w : Fin m → Fin 1 → ℤ) {L : ℝ} (hL : 0 < L)
     (hU : ∀ c : Fin 1 → ℤ, c ≠ 0 → (∀ j, |c j| ≤ 1) →
       L ≤ ((univ.filter fun i => w i = c).card : ℝ)) :
@@ -2183,7 +2182,7 @@ theorem dirK_neg (B : ℕ) (φ : ℝ) : dirK B (-φ) = dirK B φ := by
   refine sum_congr rfl fun a _ => ?_
   rw [neg_mul, cos_neg]
 
-/-- Analogue of note 20 S3: `|D_B(φ)| ≤ π/|φ|` on `0 < |φ| ≤ π`. -/
+/-- Analogue of the bound on `χ`: `|D_B(φ)| ≤ π/|φ|` on `0 < |φ| ≤ π`. -/
 theorem abs_dirK_le_pi_div (B : ℕ) {φ : ℝ} (h0 : φ ≠ 0) (hπ : |φ| ≤ π) :
     |dirK B φ| ≤ π / |φ| := by
   have hφ : 0 < |φ| := abs_pos.mpr h0
@@ -2266,7 +2265,7 @@ Notation. `w : Fin n → Fin k → ℤ`, `t_i(u) = ⟨w_i, u⟩ = Σ_j w_ij u_j`
 * `quadQ w u = Σ_i t_i(u)²/24 = uᵀ Σ u / 2` (`Σ = covMat w`).
 * `cubeR k r = [-r, r]^k`. The rescaled torus is `cubeR k (π B)`.
 
-Chain (leaves A, B, C1, C2, C3, D, F, all proved below; session 4, 2026-11-24):
+Chain (leaves A, B, C1, C2, C3, D, F, all proved below):
 `#{…} = (2π)^{-k} ∫_torus Π D_B` (copied, `card_relations_eq_integral_real`)
 `     = (2π)^{-k} B^{n-k} J`, `J = ∫_{cubeR k (πB)} phiB` (LEAF A)
 `B^{n-k} G = (2π)^{-k} B^{n-k} M`, `M = ∫_{ℝ^k} e^{-Q}` (LEAF D).
@@ -2274,7 +2273,7 @@ Chain (leaves A, B, C1, C2, C3, D, F, all proved below; session 4, 2026-11-24):
 `[-πB,πB]^k ∖ [-2π,2π]^k`, `ℝ^k ∖ [-r,r]^k` (proved split), bounded by LEAVES B, C1, C2, C3;
 `r = n^{-1/3}`, `δ ≤ (K⁴/36 + K²/3) r` (proved, uses `B ≥ n`), the exponentially small terms are
 `≤ r · 24π/(K²n) ≤ r M` (LEAF F and `gaussMass_ge`, proved here).
-The seven leaves were proved in separate scratch files and merged here. -/
+-/
 
 section LatticeLLTProof
 
@@ -2412,7 +2411,7 @@ lemma abs_inner_le_of_mem_cubeR {k : ℕ} (hk : k ≤ 2) (K : ℕ) (v : Fin k �
         have : (k : ℝ) ≤ 2 := by exact_mod_cast hk
         nlinarith [(by positivity : (0 : ℝ) ≤ K * r)]
 
-/-- **LEAF B** (main region, note 20 E.3 with the Dirichlet correction). On `[-r,r]^k`,
+/-- **LEAF B** (main region, with the Dirichlet correction). On `[-r,r]^k`,
 `|t_i| ≤ 2Kr ≤ 1`; `chi_log_bound` gives `|log χ(t_i) + t_i²/24| ≤ (2Kr)⁴/576`; `div_sin_bounds`
 with `x = t_i/(2B)` gives `0 ≤ log ρ ≤ t_i²/(12B²) ≤ (2Kr)²/(12B²)`; `dirK_eq_chi` (and
 `dirK_zero` when `t_i = 0`) gives `Φ_B = Π χ(t_i)ρ(t_i/2B) > 0` and `|log Φ_B + Q| ≤ δ`; then
@@ -2561,7 +2560,7 @@ lemma quadQ_ge_of_classes {n k : ℕ} (hk : k = 1 ∨ k = 2) (w : Fin n → Fin 
     unfold quadQ
     nlinarith
 
-/-- **LEAF C1** (middle region, note 20 E.4 with only the axis classes). For `|u|_∞ ≤ 2π` and
+/-- **LEAF C1** (middle region, with only the axis classes). For `|u|_∞ ≤ 2π` and
 `B ≥ 4`: for the axis class `e_j`, `D_B(u_j/B)/B = χ(u_j)ρ(u_j/2B) ∈ [0, e^{-u_j²/24}e^{u_j²/192}]
 ⊆ [0, e^{-u_j²/48}]` (`dirK_eq_chi`, `chi_le_exp`, `div_sin_bounds`); all other factors have
 `|·| ≤ 1` (`abs_dirK_le`). So `|Φ_B(u)| ≤ exp(-(L/48)Σ_j u_j²) ≤ exp(-L r²/48)` off `[-r,r]^k`, and
@@ -2792,7 +2791,7 @@ lemma setIntegral_Icc_farG_pow (m₀ : ℕ) {x y : ℝ} (hxy : x ≤ y) :
   rw [integral_Icc_eq_integral_Ioc, intervalIntegral.integral_of_le hxy]
 
 
-/-- **LEAF C2** (far region, note 20 E.5 with `abs_dirK_le_pi_div`). For `|t| ≤ πB`,
+/-- **LEAF C2** (far region, with `abs_dirK_le_pi_div`). For `|t| ≤ πB`,
 `|D_B(t/B)/B| ≤ π/|t|` (`abs_dirK_le_pi_div`) and `≤ 1` (`abs_dirK_le`). Keep only the axis
 classes: `|Φ_B(u)| ≤ Π_j g(u_j)^{m₀}` with `g(t) = min(1, π/|t|)`; `∫_{|t|>2π} (π/|t|)^{m₀} =
 4π·2^{-m₀}/(m₀-1)` (variant of `integral_Ioi_pi_two_div_pow`), `∫_{|t|≤πB} g^{m₀} ≤ 4π + that`.
@@ -2931,7 +2930,7 @@ theorem far_region_bound {n k : ℕ} (hk : k = 1 ∨ k = 2) (B : ℕ) (hB : 2 �
         · norm_num
           nlinarith [mul_nonneg hq hpi.le, mul_nonneg (mul_nonneg hq hpi.le) hpi.le]
 
-/-- **LEAF C3** (Gaussian tail, note 20 E.5 last line). `Q(u) ≥ (L/12)|u|²` (`quadForm_ge_one`,
+/-- **LEAF C3** (Gaussian tail). `Q(u) ≥ (L/12)|u|²` (`quadForm_ge_one`,
 `quadForm_ge_two`); off `[-r,r]^k`, `|u|² > r²`, so `e^{-Q} ≤ e^{-Lr²/24} e^{-(L/24)|u|²}`, and
 `∫_{ℝ^k} e^{-(L/24)|u|²} = (24π/L)^{k/2} ≤ 1 + 24π/L` (`integral_gaussian`, product over
 `Fin k` via `integral_fintype_prod_eq_prod`). Estimated 80–150 lines; medium. -/
@@ -2985,7 +2984,7 @@ theorem gauss_tail_bound {n k : ℕ} (hk : k = 1 ∨ k = 2) (w : Fin n → Fin k
     _ ≤ exp (-(L * r ^ 2 / 24)) * (1 + 24 * π / L) :=
         mul_le_mul_of_nonneg_left hbound (exp_pos _).le
 
-/-- Inner Gaussian integral after completing the square (from `G4.lean`). -/
+/-- Inner Gaussian integral after completing the square. -/
 lemma gauss2_inner {a b c : ℝ} (hc : 0 < c) (x : ℝ) :
     ∫ y : ℝ, exp (-(a * x ^ 2 + 2 * b * x * y + c * y ^ 2)) =
       exp (-((a * c - b ^ 2) / c) * x ^ 2) * sqrt (π / c) := by
@@ -2997,7 +2996,7 @@ lemma gauss2_inner {a b c : ℝ} (hc : 0 < c) (x : ℝ) :
   rw [integral_const_mul, integral_add_right_eq_self (fun y => exp (-c * y ^ 2)),
     integral_gaussian]
 
-/-- G4 (k = 2, iterated form), copied from `engine/scratch/pnp-thmA/G4.lean`. -/
+/-- Two-dimensional Gaussian integral, iterated form. -/
 theorem gauss2_iter {a b c : ℝ} (hc : 0 < c) (hd : 0 < a * c - b ^ 2) :
     ∫ x : ℝ, ∫ y : ℝ, exp (-(a * x ^ 2 + 2 * b * x * y + c * y ^ 2)) =
       π / sqrt (a * c - b ^ 2) := by
@@ -3125,9 +3124,9 @@ lemma integral_exp_neg_quadQ_two {n : ℕ} (w : Fin n → Fin 2 → ℤ)
     have hs : 0 < sqrt (covMat w).det := sqrt_pos.mpr hdet
     field_simp
 
-/-- **LEAF D** (note 20 G4 on `ℝ^k`, `k ∈ {1,2}`). `∫_{ℝ^k} e^{-uᵀΣu/2} du = (2π)^{k/2}(det Σ)^{-1/2}
+/-- **LEAF D**. `∫_{ℝ^k} e^{-uᵀΣu/2} du = (2π)^{k/2}(det Σ)^{-1/2}
 = (2π)^k · gaussBox w`, and the integrand is integrable. `k = 1`: `integral_gaussian` through
-`MeasurableEquiv.funUnique`; `k = 2`: `gauss2_iter` (engine/scratch/pnp-thmA/G4.lean) with
+`MeasurableEquiv.funUnique`; `k = 2`: `gauss2_iter` with
 `a = Σ₀₀/2, b = Σ₀₁/2, c = Σ₁₁/2` (`covMat_quad_two`) and `MeasurableEquiv.finTwoArrow`
 (volume-preserving: `MeasureTheory.volume_preserving_finTwoArrow`) + `integral_prod`;
 integrability from `integrable_exp_neg_mul_sq` after the same completion of squares.
@@ -3140,7 +3139,7 @@ theorem integral_exp_neg_quadQ {n k : ℕ} (hk : k = 1 ∨ k = 2) (w : Fin n →
   · exact integral_exp_neg_quadQ_one w hdet
   · exact integral_exp_neg_quadQ_two w hdet
 
-/-- **E** (lower bound, PROVED here; was a leaf) on the Gaussian mass). `k = 2`: `gaussBox_ge_two` gives exactly
+/-- **E** (lower bound on the Gaussian mass). `k = 2`: `gaussBox_ge_two` gives exactly
 `(2π)² G ≥ 24π/(K²n)`. `k = 1`: `gaussBox_ge_one` gives `2πG ≥ √(12π/(K²n))`, and `√x ≥ 2x` for
 `x = 12π/(K²n) ≤ 1/4`. Estimated 30–60 lines; easy. -/
 theorem gaussMass_ge {n k K : ℕ} (hk : k = 1 ∨ k = 2) (hK : 1 ≤ K) (w : Fin n → Fin k → ℤ)
@@ -3280,12 +3279,11 @@ theorem eventually_small (K : ℕ) (hK : 1 ≤ K) (κ : ℝ) (hκ : 0 < κ) :
       rw [hA]; ring
     linarith [b2, b3, hfinal, hAE]
 
-/-- **Discrete local limit theorem on the box `[1,B]^n`** (replaces note 20 Prop. E + note 19
-A4/A6 as the input of Theorem A; see `23-lean-plan.md` §0a, session 3). For `k ∈ {1,2}`, weights
+/-- **Discrete local limit theorem on the box `[1,B]^n`** (the input of Theorem A). For `k ∈ {1,2}`, weights
 `w_i ∈ {-K..K}^k` with zero column sums, every unit class occurring at least `κn` times and
 `B ≥ n`: `#{a ∈ [1,B]^n : Σ_i a_i w_i = 0} = B^{n-k} G (1 + O_{κ,K}(n^{-1/3}))`, with `G = gaussBox w`.
 Route: exact torus identity `card_relations_eq_integral_real`, then the Dirichlet kernel
-`D_B(φ)/B = χ(Bφ)·(φ/2)/sin(φ/2)` reduces the integrand to note 20's χ-products.
+`D_B(φ)/B = χ(Bφ)·(φ/2)/sin(φ/2)` reduces the integrand to the χ-products.
 Proved from the leaves of section `LatticeLLTProof`. -/
 theorem latticeLLT (k : ℕ) (hk : k = 1 ∨ k = 2) (K : ℕ) (hK : 1 ≤ K) (κ : ℝ) (hκ : 0 < κ) :
     ∃ C : ℝ, ∃ N₀ : ℕ, ∀ n ≥ N₀, ∀ B : ℕ, n ≤ B → ∀ w : Fin n → Fin k → ℤ,
@@ -3442,11 +3440,11 @@ theorem not_LOGood_of_mem_loRelations {n : ℕ} (a e y : Fin n → ℤ) (R : ℝ
   exact_mod_cast this
 
 open Classical in
-/-- `X(a) = #{y ∈ F : ⟨y,a⟩ = 0}` (note 19 A3). -/
+/-- `X(a) = #{y ∈ F : ⟨y,a⟩ = 0}`. -/
 noncomputable def relCount {n : ℕ} (F : Finset (Fin n → ℤ)) (a : Fin n → ℤ) : ℕ :=
   (F.filter fun y => ∑ i, y i * a i = 0).card
 
-/-- Finite Chebyshev (note 19 A10). NOTE: needs `0 ≤ μ` (false for `μ < 0`). -/
+/-- Finite Chebyshev. NOTE: needs `0 ≤ μ` (false for `μ < 0`). -/
 theorem card_lt_half_mean_le {α : Type*} (s : Finset α) (X : α → ℝ) (μ : ℝ) (hμ : 0 ≤ μ)
     (hmean : ∑ a ∈ s, X a = μ * s.card) :
     ((s.filter fun a => X a < μ / 2).card : ℝ) * μ ^ 2 ≤ 4 * (∑ a ∈ s, X a ^ 2 - μ ^ 2 * s.card) := by
@@ -3583,9 +3581,9 @@ theorem card_two_relations_le {n : ℕ} (B : ℕ) (y y' : Fin n → ℤ) (i₀ i
     exact hoff j ⟨hj0, hj1⟩
 
 
-/-! ## Proof of Theorem A from `latticeLLT` (HFAM route, session 4, 2026-11-24)
+/-! ## Proof of Theorem A from `latticeLLT` (HFAM route)
 
-Math (note 19 A1–A10). Fix `d > 1/c₀`, `ε > 0`. Put `ε₁ := min (ε/3) ((c₀ - 1/d)/3)`.
+Fix `d > 1/c₀`, `ε > 0`. Put `ε₁ := min (ε/3) ((c₀ - 1/d)/3)`.
 `exists_saddle` at `ω = 1/2` with error `ln 2 · ε₁` gives `s > 0`, `K` with `Q_K(s) < 1/2` and
 `H := log θ_K(s) + s Q_K(s) ≥ ln 2 · (c₀ - ε₁)` (entropy of the truncated Gibbs law `G_{s,K}`
 in nats); `K ≥ 1` since `H > 0`. **δ := (1/2 - Q_K(s))/2.**
@@ -3594,8 +3592,7 @@ in nats); `K ≥ 1` since `H > 0`. **δ := (1/2 - Q_K(s))/2.**
 Second moment: `Σ_a X² = Σ_{y,y'∈F} N₂(y,y')`, split into `y' = ±y` (≤ `N₁(y)`), typical pairs
 (`latticeLLT` k = 2 + covariance `ρ = ⟨y,y'⟩/|y|²` small, `N₂ ≤ (1+x)N₁N₁'/Bⁿ`) and atypical pairs
 (nonzero 2×2 minor ⟹ `N₂ ≤ B^{n-2}`; their number is `≤ |F|²/n²`).
-All leaves (1, 2, 3, 4, 5, 6a, 6b, 7a, 7b, 8, 9a, 9b) are proved; leaves 2, 3, 4, 5, 7a, 7b were
-proved in separate scratch files and merged here. -/
+All leaves (1, 2, 3, 4, 5, 6a, 6b, 7a, 7b, 8, 9a, 9b) are proved. -/
 
 section HfamProof
 
@@ -3619,7 +3616,7 @@ def LatticeLLT : Prop :=
 /-- Truncated Gibbs law `G_{s,K}(k) = e^{-sk²}/θ_K(s)` (meaningful for `|k| ≤ K`). -/
 noncomputable def gibbs (s : ℝ) (K : ℕ) (k : ℤ) : ℝ := Real.exp (-s * (k : ℝ) ^ 2) / thetaK s K
 
-/-- Rounded type `π⁽ⁿ⁾` (note 19 L5/A2): `n_k = ⌊π_k n⌋` for `k ≠ 0`, `n_0 = n - Σ_{k≠0} n_k`. -/
+/-- Rounded type `π⁽ⁿ⁾`: `n_k = ⌊π_k n⌋` for `k ≠ 0`, `n_0 = n - Σ_{k≠0} n_k`. -/
 noncomputable def roundCnt (s : ℝ) (K n : ℕ) (k : ℤ) : ℕ :=
   if k = 0 then n - ∑ j ∈ (Icc (-(K : ℤ)) K).erase 0, ⌊gibbs s K j * n⌋₊
   else ⌊gibbs s K k * n⌋₊
@@ -3669,7 +3666,7 @@ theorem roundCnt_neg (s : ℝ) (K n : ℕ) (k : ℤ) : roundCnt s K n (-k) = rou
 
 /-! ### Leaves (all proved) -/
 
-/-- PROVED here (was LEAF 1; easy, ~30 lines). `c₀ > 0`: for `s ≤ 1/2`, `θ(s) ≥ 1 + 2e^{-s} ≥ 2`, so
+/-- `c₀ > 0`: for `s ≤ 1/2`, `θ(s) ≥ 1 + 2e^{-s} ≥ 2`, so
 `f(s) ≥ 1`; for `s ≥ 1/2`, `f(s) ≥ s/(2 ln 2) ≥ 1/(4 ln 2)`. -/
 theorem loC0_pos : 0 < loC0 := by
   have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
@@ -3717,7 +3714,7 @@ theorem sum_gibbs_mul_sq (s : ℝ) (K : ℕ) :
   congr 1
   exact sum_congr rfl fun k _ => mul_comm _ _
 
-/-- LEAF 2 (easy–moderate, ~80 lines). Rounded type: total mass `n`, second moment
+/-- LEAF 2. Rounded type: total mass `n`, second moment
 `Σ n_k k² ≤ n Q_K(s)`, and `n_k ≥ π_k n - 1` (for `k = 0`: `n_0 ≥ π_0 n`). Uses
 `Σ_{|k|≤K} π_k = 1` and `Σ π_k k² = Q_K(s)`. -/
 theorem roundCnt_spec (s : ℝ) (K n : ℕ) :
@@ -3765,7 +3762,7 @@ theorem roundCnt_spec (s : ℝ) (K n : ℕ) :
       have := Nat.lt_floor_add_one (gibbs s K k * n)
       linarith
 
-/-- LEAF 3 (easy–moderate, ~80 lines). Members of a symmetric type class: `Σ y = 0`
+/-- LEAF 3. Members of a symmetric type class: `Σ y = 0`
 (`sum_eq_zero_of_symmetric`), `|y|² = Σ_k c_k k²` (fiberwise sum), `|y_i| ≤ K`,
 and `y ≠ 0` when `c 1 ≥ 1`. -/
 theorem typeClass_spec (n K : ℕ) (c : ℤ → ℕ) (hc : ∀ k, c (-k) = c k) (y : Fin n → ℤ)
@@ -3980,7 +3977,7 @@ theorem entropy_round_ge (I : Finset ℤ) (p : ℤ → ℝ) (c : ℤ → ℕ) (n
 
 end Leaf4Helpers
 
-/-- LEAF 4 (hard, ~200 lines; note 19 L5/A2). Size of the rounded type class:
+/-- LEAF 4. Size of the rounded type class:
 `|F| ≥ exp(n (H - τ))` for large `n`, `H = log θ_K(s) + s Q_K(s)` = entropy of `G_{s,K}` (nats).
 Route: `|T(π⁽ⁿ⁾)| = n!/Π n_k!` is the largest of `≤ (n+1)^{2K+1}` multinomial terms of
 `(Σ_k π⁽ⁿ⁾_k)^n = 1`, so `|T| ≥ (n+1)^{-(2K+1)} e^{n H(π⁽ⁿ⁾)}`, and `H(π⁽ⁿ⁾) → H(π)`
@@ -4313,7 +4310,7 @@ theorem eventually_sq_mul_le_exp (C ε : ℝ) (hε : 0 < ε) :
   linarith
 
 open Classical in
-/-- LEAF 5 (hard, ~250 lines; note 19 A9′). Atypical pairs are rare: their number is at most
+/-- LEAF 5. Atypical pairs are rare: their number is at most
 `|F|²/n²` for large `n`. Route: pairs of joint type `p` number `≤ e^{n H(p)}`, `|F|² ≥
 (n+1)^{-2m} e^{2nH(π⁽ⁿ⁾)}`, `H(p) = 2H(π⁽ⁿ⁾) - D(p‖π⁽ⁿ⁾⊗π⁽ⁿ⁾)` (marginals are `π⁽ⁿ⁾`),
 `pinsker`: `D ≥ ‖p - π⁽ⁿ⁾⊗π⁽ⁿ⁾‖₁²/2 ≥ ξ²/2`; at most `(n+1)^{m²}` joint types, `m = 2K+1`.
@@ -4448,7 +4445,7 @@ theorem card_atypical_le (s : ℝ) (hs : 0 < s) (K : ℕ) (ξ : ℝ) (hξ : 0 < 
         rw [← Real.exp_add, ← Real.exp_add, ← Real.exp_nat_mul]; congr 1; push_cast; ring
     _ ≤ (F.card : ℝ) ^ 2 := pow_le_pow_left₀ (Real.exp_pos _).le hF4 2
 
-/-- PROVED here (was LEAF 6a; easy, ~25 lines). `k = 1`: `det Σ = S/12`, so `G = 1/√(2π S/12)`. -/
+/-- `k = 1`: `det Σ = S/12`, so `G = 1/√(2π S/12)`. -/
 theorem gaussBox_one_eq {m : ℕ} (w : Fin m → Fin 1 → ℤ) (h : 0 < ∑ i, ((w i 0 : ℤ) : ℝ) ^ 2) :
     gaussBox w = 1 / Real.sqrt (2 * π * ((∑ i, ((w i 0 : ℤ) : ℝ) ^ 2) / 12)) := by
   have hd : (covMat w).det = (∑ i, ((w i 0 : ℤ) : ℝ) ^ 2) / 12 := by
@@ -4458,7 +4455,7 @@ theorem gaussBox_one_eq {m : ℕ} (w : Fin m → Fin 1 → ℤ) (h : 0 < ∑ i, 
     ← Real.mul_rpow (by positivity) (by positivity), Real.rpow_neg (by positivity),
     ← Real.sqrt_eq_rpow, one_div]
 
-/-- PROVED here (was LEAF 6b; easy, ~30 lines). `k = 2`: `det Σ = (S₀S₁ - P²)/144`, so
+/-- `k = 2`: `det Σ = (S₀S₁ - P²)/144`, so
 `G = 1/(2π √((S₀S₁ - P²)/144))`. -/
 theorem gaussBox_two_eq {m : ℕ} (w : Fin m → Fin 2 → ℤ)
     (h : 0 < (∑ i, ((w i 0 : ℤ) : ℝ) ^ 2) * (∑ i, ((w i 1 : ℤ) : ℝ) ^ 2) -
@@ -4479,7 +4476,7 @@ theorem gaussBox_two_eq {m : ℕ} (w : Fin m → Fin 2 → ℤ)
   have := Real.sqrt_pos.2 hD
   field_simp
 
-/-- LEAF 7a (moderate, ~80 lines; note 19 A8). Typical pairs have every unit class
+/-- LEAF 7a. Typical pairs have every unit class
 `(a,b) ∈ {-1,0,1}²` of size `≥ κn`: `N_{ab} n ≥ c_a c_b - ξn² ≥ (π_a n - 1)(π_b n - 1) - ξ₀n²`;
 take `m = min(π₀, π₁)`, `ξ₀ = m²/4`, `κ = m²/2`, `n` large (uses `roundCnt_spec`). -/
 theorem typical_unit_ge (s : ℝ) (_hs : 0 < s) (K : ℕ) (hK : 1 ≤ K) :
@@ -4555,7 +4552,7 @@ theorem sum_mul_cnt_eq_zero (K : ℕ) (c : ℤ → ℕ) (hc : ∀ k, c (-k) = c 
     rw [← sum_neg_distrib]; refine sum_congr rfl fun a _ => ?_; rw [hc]; push_cast; ring
   linarith
 
-/-- LEAF 7b (moderate, ~80 lines; note 19 A8). Covariance of a typical pair:
+/-- LEAF 7b. Covariance of a typical pair:
 `n ⟨y,y'⟩ = Σ_{a,b} ab (N_{ab} n - c_a c_b)` because `Σ_{a,b} ab c_a c_b = (Σ_a a c_a)² = 0`
 (symmetric counts), so `|⟨y,y'⟩| n ≤ (2K+1)² K² ξ n²`. -/
 theorem typical_inner_le (n K : ℕ) (c : ℤ → ℕ) (hc : ∀ k, c (-k) = c k) (ξ : ℝ)
@@ -4615,7 +4612,7 @@ theorem typical_inner_le (n K : ℕ) (c : ℤ → ℕ) (hc : ∀ k, c (-k) = c k
     _ = (2 * (K : ℝ) + 1) ^ 2 * (K : ℝ) ^ 2 * ξ * (n : ℝ) ^ 2 := by
         simp only [sum_const, nsmul_eq_mul, hcard]; ring
 
-/-- PROVED here (was LEAF 8; easy–moderate, ~50 lines; note 19 A5). Two nonzero vectors of equal norm with all
+/-- Two nonzero vectors of equal norm with all
 2×2 minors zero are equal up to sign. (Pick `i` with `y_i ≠ 0`: `y_i y' = y'_i y`; equal norms
 give `y_i² = y'_i²`.) -/
 theorem eq_or_eq_neg_of_minors {n : ℕ} (y y' : Fin n → ℤ) (hy : y ≠ 0)
@@ -4650,7 +4647,7 @@ theorem eq_or_eq_neg_of_minors {n : ℕ} (y y' : Fin n → ℤ) (hy : y ≠ 0)
     simp only [Pi.neg_apply]
     exact mul_left_cancel₀ hi (by linarith [this])
 
-/-- PROVED here (was LEAF 9a; easy, ~30 lines). Exponential beats linear. -/
+/-- Exponential beats linear. -/
 theorem eventually_mul_le_two_rpow (β : ℝ) (hβ : 0 < β) (M : ℝ) :
     ∃ N₀ : ℕ, ∀ n ≥ N₀, M * (n : ℝ) ≤ (2 : ℝ) ^ (β * n) := by
   set c := β * Real.log 2 with hc
@@ -4669,7 +4666,7 @@ theorem eventually_mul_le_two_rpow (β : ℝ) (hβ : 0 < β) (M : ℝ) :
   have h4 : (c * n) ^ 2 = c ^ 2 * n * n := by ring
   linarith
 
-/-- PROVED here (was LEAF 9b; easy, ~20 lines). `C n^{-1/3} → 0`. -/
+/-- `C n^{-1/3} → 0`. -/
 theorem eventually_rpow_third_le (C x : ℝ) (hx : 0 < x) :
     ∃ N₀ : ℕ, ∀ n ≥ N₀, C * (n : ℝ) ^ (-(1 : ℝ) / 3) ≤ x := by
   have h1 : Filter.Tendsto (fun n : ℕ => C * (n : ℝ) ^ (-(1 : ℝ) / 3)) Filter.atTop
@@ -4706,7 +4703,7 @@ theorem sum_relCount_sq_eq {n : ℕ} (B : ℕ) (F : Finset (Fin n → ℤ)) :
   rw [sum_comm]
   exact sum_congr rfl fun y _ => sum_comm
 
-/-- Abstract second-moment split (note 19 A10): diagonal + typical + atypical pairs. -/
+/-- Abstract second-moment split: diagonal + typical + atypical pairs. -/
 theorem second_moment_split {α : Type*} [DecidableEq α] (F : Finset α) (neg : α → α)
     (f1 : α → ℝ) (f2 : α → α → ℝ) (T : α → α → Prop) [DecidableRel T] (V W x : ℝ)
     (hV : 0 < V) (hW : 0 ≤ W) (hx : 0 ≤ x) (hf1 : ∀ y ∈ F, 0 ≤ f1 y)
@@ -4859,7 +4856,7 @@ theorem aux_poly {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1 / 12) :
 theorem aux_half {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1 / 12) : 1 / 2 ≤ (1 - x / 16) ^ 2 := by
   nlinarith
 
-/-- Parameter choice (note 19 A1): `ε₁`, and `s, K` from `exists_saddle` at `ω = 1/2`. -/
+/-- Parameter choice: `ε₁`, and `s, K` from `exists_saddle` at `ω = 1/2`. -/
 theorem exists_params (d ε : ℝ) (hd : 1 / loC0 < d) (hε : 0 < ε) :
     0 < d ∧ ∃ ε₁ > 0, 3 * ε₁ ≤ ε ∧ 0 < loC0 - 2 * ε₁ - 1 / d ∧
       ∃ s > 0, ∃ K : ℕ, 1 ≤ K ∧ qK s K < 1 / 2 ∧
@@ -5228,7 +5225,7 @@ theorem hfam_of_leaves (hLLT : LatticeLLT) (d ε : ℝ) (hd : 1 / loC0 < d) (hε
     linarith [mul_le_mul_of_nonneg_right hxη hQ]
 
 open Classical in
-/-- **Theorem A (note 19), conditional on `latticeLLT`** (and on the LEAF lemmas above).
+/-- **Theorem A, conditional on `latticeLLT`** (and on the LEAF lemmas above).
 Same statement as `PaperResults.theoremA`; `theoremA := theoremA_of_LLT latticeLLT`. -/
 theorem theoremA_of_LLT (hLLT : LatticeLLT) (d ε : ℝ) (hd : 1 / loC0 < d) (hε : 0 < ε) :
     ∃ δ > 0, ∀ D > 0, ∀ η > 0, ∃ N₀ : ℕ, ∀ n ≥ N₀, ∀ B : ℕ,
@@ -5243,7 +5240,7 @@ theorem theoremA_of_LLT (hLLT : LatticeLLT) (d ε : ℝ) (hd : 1 / loC0 < d) (h�
 end HfamProof
 
 open Classical in
-/-- **Note 19, Theorem A** ("almost no" side of LO §5(2)). Fix `d > 1/c₀`, `ε > 0`. There is
+/-- **Theorem A** ("almost no" side of LO §5(2)). Fix `d > 1/c₀`, `ε > 0`. There is
 `δ > 0` such that for every fixed `D > 0`, w.h.p. over `a ∈ [1,B]^n` (uniformly in
 `2^{n/D} ≤ B ≤ 2^{n/d}`), simultaneously for every 0/1 vector `e` with `Σe_i ≥ (1/2-δ)n`, the
 lattice `L(a, M(a,e))` contains at least `2^{(c₀-1/d-ε)n}` vectors `(y,0)` up to sign (i.e. at
@@ -5258,9 +5255,9 @@ theorem theoremA (d ε : ℝ) (hd : 1 / loC0 < d) (hε : 0 < ε) :
           : ℝ) ≤ η * (B : ℝ) ^ n := by
   exact theoremA_of_LLT latticeLLT d ε hd hε
 
-/-- **Note 19, Lemma 0**: `lim (1/n) log₂ S_n(ωn) = c(ω)` for `ω > 0` (so `loC0` is LO's `c₀`
+/-- **Lemma 0**: `lim (1/n) log₂ S_n(ωn) = c(ω)` for `ω > 0` (so `loC0` is LO's `c₀`
 of (5.2)). Proved: upper bound L1 (`ballCount_le_theta`); lower bound by a tilted Chebyshev count
-(`ballCount_ge`, replacing the note's type-class step L5) at a truncated saddle point
+(`ballCount_ge`, instead of a type-class count) at a truncated saddle point
 (`exists_saddle`, replacing L2/L6). -/
 theorem lemma0 (ω : ℝ) (hω : 0 < ω) :
     Filter.Tendsto (fun n : ℕ => Real.logb 2 (ballCount n ⌊ω * n⌋₊) / n) Filter.atTop
